@@ -1,0 +1,520 @@
+@import "tailwindcss";
+
+:root {
+  --bg-primary: #000000;
+  --bg-surface: #050505;
+  --bg-header-scrolled: rgba(0, 0, 0, 0.84);
+  --text-primary: #f3f4f6;
+  --text-secondary: #bdbdbd;
+  --text-muted: #666666;
+  --accent-orange: #e34510;
+  --accent-orange-hover: #f25924;
+  --border-hairline: #313131;
+  --overlay-hover: rgba(0, 0, 0, 0.65);
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+.font-mono-label {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Silky seamless organic contour wave background (inspired by Zorba's bg-2-min texture) */
+.wave-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.16;
+  background-image: url('/wave-bg.svg');
+  background-size: 1600px 1200px;
+  background-position: center top;
+  background-repeat: repeat;
+}
+
+/* Fine film grain overlay for dark cinematic depth */
+.grain-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 200px 200px;
+}
+
+/* Selected Works card zoom & slide-in-fwd-center title feel */
+.work-card-title {
+  transform: translate3d(0, 14px, 0) scale(0.96);
+  opacity: 0;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+}
+
+.work-card:hover .work-card-title,
+.work-card:focus-visible .work-card-title {
+  transform: translate3d(0, 0, 0) scale(1);
+  opacity: 1;
+}
+
+.work-card-img {
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease;
+}
+
+.work-card:hover .work-card-img {
+  transform: scale(1.045);
+  filter: grayscale(10%) contrast(1.06);
+}
+
+/* Dropdown pointer triangle (matching Zorba's crisp bordered dropdown) */
+.dropdown-panel::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: 24px;
+  width: 10px;
+  height: 10px;
+  background: #000000;
+  border-top: 1px solid #f3f4f6;
+  border-left: 1px solid #f3f4f6;
+  transform: rotate(45deg);
+}
+
+/* Custom dark scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #050505;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #313131;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #e34510;
+}
+
+/* Hide scrollbars cleanly on horizontal mobile nav/filter strips */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Subtle marquee keyframes for editorial ticker */
+@keyframes marqueeScroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 34s linear infinite;
+}
+
+@keyframes marqueeScrollReverse {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0%);
+  }
+}
+
+.brand-marquee-left {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 46s linear infinite;
+}
+
+.brand-marquee-right {
+  display: flex;
+  width: max-content;
+  animation: marqueeScrollReverse 52s linear infinite;
+}
+
+.brand-marquee-left:hover,
+.brand-marquee-right:hover {
+  animation-play-state: paused;
+}
+
+.brand-marquee-mask {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 8%,
+    #000 92%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 8%,
+    #000 92%,
+    transparent 100%
+  );
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+.bts-marquee-left {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 68s linear infinite;
+}
+
+.bts-marquee-right {
+  display: flex;
+  width: max-content;
+  animation: marqueeScrollReverse 74s linear infinite;
+}
+
+.bts-marquee-left:hover,
+.bts-marquee-right:hover,
+.bts-marquee-paused {
+  animation-play-state: paused !important;
+}
+
+/* Camcorder Viewfinder HUD scanlines & RGB/Orange glitch (AntiAntiArt inspired) */
+.camcorder-scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.03) 0px,
+    rgba(255, 255, 255, 0.03) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+}
+
+@keyframes glitchShiftLeft {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-4px, 1px); }
+  40% { transform: translate(-2px, -1px); }
+  60% { transform: translate(-5px, 0); }
+  80% { transform: translate(-1px, 2px); }
+}
+
+@keyframes glitchShiftRight {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(4px, -1px); }
+  40% { transform: translate(2px, 1px); }
+  60% { transform: translate(5px, 0); }
+  80% { transform: translate(1px, -2px); }
+}
+
+.camcorder-glitch-left {
+  animation: glitchShiftLeft 0.34s steps(2, end) infinite;
+}
+
+.camcorder-glitch-right {
+  animation: glitchShiftRight 0.34s steps(2, end) infinite;
+}
+
+/* ============================================================
+   LIGHT MODE — Crisp Editorial Paper Palette (#F5F4F0 / #111111 / #E34510)
+   Lightboxes remain dark for optimal cinema & photo viewing.
+   ============================================================ */
+html[data-theme='light'],
+html[data-theme='light'] body {
+  background-color: #f5f4f0;
+  color: #111111;
+}
+
+html[data-theme='light'] .bg-black:not([role='dialog']) {
+  background-color: #f5f4f0 !important;
+}
+
+html[data-theme='light'] .bg-\[\#050505\]:not([role='dialog']) {
+  background-color: #ffffff !important;
+}
+
+html[data-theme='light'] .bg-black\/84,
+html[data-theme='light'] .bg-black\/82 {
+  background-color: rgba(245, 244, 240, 0.9) !important;
+}
+
+html[data-theme='light'] .text-\[\#F3F4F6\]:not([role='dialog'] *),
+html[data-theme='light'] .text-\[\#F3F4F6\]\/85:not([role='dialog'] *),
+html[data-theme='light'] .marquee-track {
+  color: #111111 !important;
+}
+
+html[data-theme='light'] .fill-\[\#F3F4F6\]\/80:not([role='dialog'] *) {
+  fill: rgba(17, 17, 17, 0.85) !important;
+}
+
+html[data-theme='light'] .group:hover .group-hover\:fill-\[\#F3F4F6\]:not([role='dialog'] *) {
+  fill: #111111 !important;
+}
+
+html[data-theme='light'] .group:hover .group-hover\:fill-\[\#E34510\]:not([role='dialog'] *) {
+  fill: #e34510 !important;
+}
+
+html[data-theme='light'] .text-\[\#BDBDBD\]:not([role='dialog'] *) {
+  color: #444444 !important;
+}
+
+html[data-theme='light'] .text-\[\#666666\]:not([role='dialog'] *) {
+  color: #5d5d5d !important;
+}
+
+html[data-theme='light'] .border-\[\#313131\]:not([role='dialog'] *),
+html[data-theme='light'] .divide-\[\#313131\] > :not([hidden]) ~ :not([hidden]) {
+  border-color: #d6d4ce !important;
+}
+
+html[data-theme='light'] .border-\[\#313131\]\/70:not([role='dialog'] *),
+html[data-theme='light'] .border-\[\#313131\]\/60:not([role='dialog'] *) {
+  border-color: rgba(214, 212, 206, 0.85) !important;
+}
+
+html[data-theme='light'] .border-\[\#F3F4F6\]:not([role='dialog'] *) {
+  border-color: #111111 !important;
+}
+
+html[data-theme='light'] .dropdown-panel::before {
+  background: #ffffff;
+  border-color: #111111;
+}
+
+/* Keep brand logos dark on light background */
+html[data-theme='light'] #brands img {
+  filter: brightness(0) invert(0) !important;
+  opacity: 0.82;
+}
+
+html[data-theme='light'] #brands img:hover {
+  opacity: 1;
+}
+
+/* Keep text inside white-on-orange buttons white */
+html[data-theme='light'] .bg-\[\#E34510\],
+html[data-theme='light'] .bg-\[\#E34510\] * {
+  color: #ffffff !important;
+}
+
+/* Subtle overlay hover cards keep light text over dark photo scrim */
+html[data-theme='light'] .work-card .text-\[\#F3F4F6\],
+html[data-theme='light'] .work-card .work-card-title *,
+html[data-theme='light'] [data-cursor='WATCH'] .absolute .text-\[\#F3F4F6\],
+html[data-theme='light'] .group > .absolute .text-\[\#F3F4F6\] {
+  color: #f3f4f6 !important;
+}
+
+html[data-theme='light'] .wave-bg {
+  opacity: 0.08;
+  filter: invert(1);
+}
+
+html[data-theme='light'] .grain-overlay {
+  opacity: 0.025;
+}
+
+/* Back-to-top & Lucas-mini trigger buttons in light mode */
+html[data-theme='light'] button[aria-label='Cuộn lên đầu trang'],
+html[data-theme='light'] button[aria-label='Scroll to top'] {
+  background-color: rgba(245, 244, 240, 0.9);
+  border-color: rgba(17, 17, 17, 0.45);
+  color: #111111;
+}
+
+/* Lucas-mini minimalist film-robot mascot animations (compositor-only) */
+@keyframes lucasMascotBob {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-2.2px);
+  }
+}
+
+@keyframes lucasMascotForearmWave {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  10% {
+    transform: rotate(-16deg);
+  }
+  20% {
+    transform: rotate(12deg);
+  }
+  30% {
+    transform: rotate(-14deg);
+  }
+  40% {
+    transform: rotate(10deg);
+  }
+  50% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes lucasMascotForearmExcited {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-19deg);
+  }
+  50% {
+    transform: rotate(14deg);
+  }
+  75% {
+    transform: rotate(-16deg);
+  }
+}
+
+@keyframes lucasMascotArmLift {
+  0%, 55%, 100% {
+    transform: rotate(0deg);
+  }
+  12%, 44% {
+    transform: rotate(-6deg);
+  }
+}
+
+@keyframes lucasMascotWaveArc {
+  0%, 52%, 100% {
+    opacity: 0;
+    transform: translate(0px, 0px) scale(0.85);
+  }
+  15%, 38% {
+    opacity: 0.95;
+    transform: translate(1.5px, -1px) scale(1);
+  }
+}
+
+@keyframes lucasMascotBlink {
+  0%, 44%, 48%, 92%, 96%, 100% {
+    transform: scaleY(1);
+  }
+  46%, 94% {
+    transform: scaleY(0.14);
+  }
+}
+
+@keyframes lucasMascotRecPulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.42;
+  }
+}
+
+.lucas-mascot-bob {
+  animation: lucasMascotBob 3.4s ease-in-out infinite;
+}
+
+.lucas-mascot-arm {
+  transform-box: view-box;
+  transform-origin: 62.5px 60.5px;
+  animation: lucasMascotArmLift 3.8s ease-in-out infinite;
+}
+
+.lucas-mascot-forearm {
+  transform-box: view-box;
+  transform-origin: 75.8px 50.8px;
+  animation: lucasMascotForearmWave 3.8s ease-in-out infinite;
+}
+
+.lucas-mascot-arm-excited .lucas-mascot-forearm {
+  animation: lucasMascotForearmExcited 0.85s ease-in-out infinite;
+}
+
+.lucas-mascot-wave-arc {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lucasMascotWaveArc 3.8s ease-in-out infinite;
+}
+
+.lucas-mascot-arm-excited .lucas-mascot-wave-arc {
+  opacity: 1;
+}
+
+.lucas-mascot-eyes {
+  transform-box: view-box;
+  transform-origin: 40px 35px;
+  animation: lucasMascotBlink 5.4s ease-in-out infinite;
+}
+
+.lucas-mascot-rec {
+  animation: lucasMascotRecPulse 2.2s ease-in-out infinite;
+}
+
+html[data-theme='light'] [data-testid='lucas-mini-trigger'] {
+  --mascot-fill: #ffffff;
+  background-color: #ffffff !important;
+  color: #111111 !important;
+  border-color: #111111 !important;
+  box-shadow: 0 10px 28px rgba(17, 17, 17, 0.14) !important;
+}
+
+html[data-theme='light'] [data-testid='lucas-mini-trigger']:hover {
+  border-color: #e34510 !important;
+}
+
+html[data-theme='light'] [data-testid='lucas-mini-trigger'] .lucas-mini-caption {
+  background-color: #111111 !important;
+  color: #f3f4f6 !important;
+}
+
+html[data-theme='light'] [data-testid='lucas-mini-bubble'] {
+  background-color: #ffffff !important;
+  color: #111111 !important;
+  border-color: #111111 !important;
+  box-shadow: 0 10px 26px rgba(17, 17, 17, 0.12) !important;
+}
+
+html[data-theme='light'] [data-testid='lucas-mini-bubble'] .lucas-mini-bubble-tail {
+  background-color: #ffffff !important;
+  border-color: #111111 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .marquee-track,
+  .brand-marquee-left,
+  .brand-marquee-right,
+  .bts-marquee-left,
+  .bts-marquee-right,
+  .camcorder-glitch-left,
+  .camcorder-glitch-right,
+  .lucas-mascot-bob,
+  .lucas-mascot-arm,
+  .lucas-mascot-forearm,
+  .lucas-mascot-wave-arc,
+  .lucas-mascot-eyes,
+  .lucas-mascot-rec {
+    animation: none;
+  }
+}
