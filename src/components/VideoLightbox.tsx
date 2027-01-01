@@ -13,6 +13,7 @@ import {
 import { usePreferences } from '../context/PreferencesContext'
 import type { ProjectItem } from '../data/projects'
 import { copyToClipboard } from '../utils/clipboard'
+import { handleMediaErrorWithFlatFallback } from '../utils/mediaFallback'
 import { getProjectCreditSheet } from '../utils/projectCredits'
 import { parseVideoUrl } from '../utils/video'
 
@@ -249,8 +250,10 @@ export const VideoLightbox: React.FC<VideoLightboxProps> = ({
                           ) : (
                             <div className="relative w-full aspect-[2/3] max-h-[56vh] mx-auto bg-black border border-[#313131] flex items-center justify-center overflow-hidden">
                               <img
+                                key={currentImage.src}
                                 src={currentImage.src}
                                 alt={currentImage.title || currentImage.caption}
+                                onError={(e) => handleMediaErrorWithFlatFallback(e)}
                                 className="w-full h-full object-contain"
                               />
                             </div>
@@ -421,6 +424,11 @@ export const VideoLightbox: React.FC<VideoLightboxProps> = ({
                                         src={press.thumbnail}
                                         alt={press.outlet}
                                         loading="lazy"
+                                        onError={(e) =>
+                                          handleMediaErrorWithFlatFallback(e, (img) => {
+                                            img.style.display = 'none'
+                                          })
+                                        }
                                         className="w-16 h-11 sm:w-[72px] sm:h-12 shrink-0 object-cover border border-[#313131] grayscale-[30%] group-hover:grayscale-0 transition-all duration-300"
                                       />
                                     )}
@@ -443,8 +451,10 @@ export const VideoLightbox: React.FC<VideoLightboxProps> = ({
                     ) : (
                       <div className="relative w-full h-[60vh] max-h-[640px] bg-[#050505] border border-[#313131] flex items-center justify-center overflow-hidden p-2">
                         <img
+                          key={currentImage.src}
                           src={currentImage.src}
                           alt={currentImage.caption}
+                          onError={(e) => handleMediaErrorWithFlatFallback(e)}
                           className="max-w-full max-h-full object-contain"
                         />
                       </div>
@@ -470,6 +480,7 @@ export const VideoLightbox: React.FC<VideoLightboxProps> = ({
                               <img
                                 src={img.src}
                                 alt={img.title || img.caption}
+                                onError={(e) => handleMediaErrorWithFlatFallback(e)}
                                 className="w-full h-full object-cover"
                               />
                               <div className="hidden sm:flex absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-1.5 items-end">
@@ -639,6 +650,11 @@ export const VideoLightbox: React.FC<VideoLightboxProps> = ({
                       <img
                         src={project.thumbnail}
                         alt={project.title}
+                        onError={(e) =>
+                          handleMediaErrorWithFlatFallback(e, (img) => {
+                            img.style.display = 'none'
+                          })
+                        }
                         className="absolute inset-0 w-full h-full object-cover opacity-35"
                       />
                     )}
@@ -871,9 +887,11 @@ export const VideoLightbox: React.FC<VideoLightboxProps> = ({
                                 src={tThumb}
                                 alt=""
                                 loading="lazy"
-                                onError={(e) => {
-                                  e.currentTarget.style.display = 'none'
-                                }}
+                                onError={(e) =>
+                                  handleMediaErrorWithFlatFallback(e, (img) => {
+                                    img.style.display = 'none'
+                                  })
+                                }
                                 className="w-full h-full object-cover"
                               />
                             ) : (

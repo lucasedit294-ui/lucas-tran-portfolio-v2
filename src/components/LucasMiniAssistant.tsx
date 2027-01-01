@@ -4,10 +4,16 @@ import { ArrowUpRight, RotateCcw, Send, X } from 'lucide-react'
 import { usePreferences } from '../context/PreferencesContext'
 import { LucasMiniMascot } from './LucasMiniMascot'
 
+interface ChatSource {
+  url: string
+  title: string
+}
+
 interface ChatMessage {
   id: string
   role: 'user' | 'assistant'
   text: string
+  sources?: ChatSource[]
   isError?: boolean
 }
 
@@ -36,8 +42,8 @@ function createWelcomeMessage(lang: 'vi' | 'en'): ChatMessage {
     role: 'assistant',
     text:
       lang === 'vi'
-        ? 'Xin chào! Mình là Lucas-mini. Cần hỏi gì về Lucas Tran, đội ngũ LUCASTEAM, các dự án TVC/Event hay quy trình báo giá trên web cứ nhắn tớ nhé.'
-        : 'Hi there! I’m Lucas-mini. Ask me anything about Lucas Tran, the LUCASTEAM crew, featured TVC/Event works, camera gear, or booking a production brief.',
+        ? 'Xin chào! Mình là Lucas-mini. Cần hỏi về Lucas Tran, ekip LUCASTEAM, dự án TVC/Event, báo giá hay tra cứu nhanh chuyện phim ảnh cứ nhắn tớ nhé.'
+        : 'Hi there! I’m Lucas-mini. Ask me about Lucas Tran, LUCASTEAM crew, featured projects, quotes, or any quick cinema & production question.',
   }
 }
 
@@ -155,6 +161,7 @@ export const LucasMiniAssistant: React.FC<LucasMiniAssistantProps> = ({ onGoCont
 
       const data = (await response.json().catch(() => ({}))) as {
         reply?: string
+        sources?: ChatSource[]
         error?: string
       }
 
@@ -173,6 +180,7 @@ export const LucasMiniAssistant: React.FC<LucasMiniAssistantProps> = ({ onGoCont
           id: `a-${Date.now()}`,
           role: 'assistant',
           text: data.reply!,
+          sources: Array.isArray(data.sources) ? data.sources : undefined,
         },
       ])
     } catch (err: unknown) {
@@ -290,6 +298,22 @@ export const LucasMiniAssistant: React.FC<LucasMiniAssistantProps> = ({ onGoCont
                     }`}
                   >
                     {msg.role === 'assistant' ? renderFormattedText(msg.text) : msg.text}
+                    {msg.role === 'assistant' && msg.sources && msg.sources.length > 0 && (
+                      <div className="mt-2 pt-2 border-t border-[#313131]/80 flex flex-wrap gap-1.5">
+                        {msg.sources.map((src) => (
+                          <a
+                            key={src.url}
+                            href={src.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-[#0A0A0A] border border-[#313131] hover:border-[#E34510] font-mono-label text-[8.5px] text-[#BDBDBD] hover:text-[#E34510] transition-colors max-w-full"
+                          >
+                            <span className="truncate max-w-[165px]">{src.title}</span>
+                            <ArrowUpRight className="w-2.5 h-2.5 shrink-0" />
+                          </a>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
               ))}

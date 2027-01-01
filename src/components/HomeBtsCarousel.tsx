@@ -4,6 +4,7 @@ import { Pause, Play, Shuffle } from 'lucide-react'
 import { usePreferences } from '../context/PreferencesContext'
 import { SITE_INFO, VISUAL_GALLERY } from '../data/site'
 import { shuffleGalleryItems, splitIntoMarqueeRows } from '../utils/galleryShuffle'
+import { handleMediaErrorWithFlatFallback } from '../utils/mediaFallback'
 
 const EASE_CINEMA = [0.22, 1, 0.36, 1] as const
 
@@ -120,9 +121,11 @@ export const HomeBtsCarousel: React.FC<HomeBtsCarouselProps> = ({
                     src={item.image}
                     alt={item.caption}
                     loading="lazy"
-                    onError={(e) => {
-                      e.currentTarget.style.display = 'none'
-                    }}
+                    onError={(e) =>
+                      handleMediaErrorWithFlatFallback(e, (img) => {
+                        img.style.display = 'none'
+                      })
+                    }
                     className="relative z-[1] w-full h-full object-cover grayscale-[18%] group-hover:grayscale-0 group-hover:scale-105 transition-all duration-500"
                   />
                   <div className="absolute inset-0 z-[2] bg-gradient-to-t from-black/75 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-3 text-left">
@@ -165,9 +168,11 @@ export const HomeBtsCarousel: React.FC<HomeBtsCarouselProps> = ({
                     src={item.image}
                     alt={item.caption}
                     loading="lazy"
-                    onError={(e) => {
-                      e.currentTarget.style.display = 'none'
-                    }}
+                    onError={(e) =>
+                      handleMediaErrorWithFlatFallback(e, (img) => {
+                        img.style.display = 'none'
+                      })
+                    }
                     className="relative z-[1] w-full h-full object-cover grayscale-[18%] group-hover:grayscale-0 group-hover:scale-105 transition-all duration-500"
                   />
                   <div className="absolute inset-0 z-[2] bg-gradient-to-t from-black/75 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-3 text-left">

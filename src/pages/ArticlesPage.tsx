@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Check, Link2 } from 'luc
 import { usePreferences } from '../context/PreferencesContext'
 import { ARTICLE_CATEGORIES, ARTICLES, type ArticleCategory, type ArticleItem } from '../data/articles'
 import { copyToClipboard } from '../utils/clipboard'
+import { handleMediaErrorWithFlatFallback } from '../utils/mediaFallback'
 
 const EASE_CINEMA = [0.22, 1, 0.36, 1] as const
 
@@ -107,8 +108,10 @@ export const ArticlesPage: React.FC<ArticlesPageProps> = ({ activeSlug, onSelect
 
           <div className="w-full aspect-[16/9] bg-[#050505] border border-[#313131] overflow-hidden mb-10">
             <img
+              key={activeArticle.slug}
               src={activeArticle.cover}
               alt={activeArticle.title[lang]}
+              onError={(e) => handleMediaErrorWithFlatFallback(e)}
               className="w-full h-full object-cover"
             />
           </div>
@@ -296,6 +299,7 @@ export const ArticlesPage: React.FC<ArticlesPageProps> = ({ activeSlug, onSelect
                 src={article.cover}
                 alt={article.title[lang]}
                 loading="lazy"
+                onError={(e) => handleMediaErrorWithFlatFallback(e)}
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-600"
               />
               <span className="absolute top-2 left-2 sm:top-3 sm:left-3 font-mono-label text-[7.5px] sm:text-[9px] uppercase tracking-[0.12em] sm:tracking-[0.18em] px-1.5 py-0.5 sm:px-2 sm:py-1 bg-black/80 border border-[#E34510]/80 text-[#FFFFFF]">

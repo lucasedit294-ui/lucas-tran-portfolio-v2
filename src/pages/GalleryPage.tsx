@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Pause, Play, Shuffle, X } from 'lucide-react
 import { SITE_INFO, VISUAL_GALLERY } from '../data/site'
 import { usePreferences } from '../context/PreferencesContext'
 import { shuffleGalleryItems, splitIntoMarqueeRows } from '../utils/galleryShuffle'
+import { handleMediaErrorWithFlatFallback } from '../utils/mediaFallback'
 
 const EASE_CINEMA = [0.22, 1, 0.36, 1] as const
 
@@ -132,9 +133,11 @@ export const GalleryPage: React.FC = () => {
                       src={item.image}
                       alt={item.caption}
                       loading="lazy"
-                      onError={(e) => {
-                        e.currentTarget.style.display = 'none'
-                      }}
+                      onError={(e) =>
+                        handleMediaErrorWithFlatFallback(e, (img) => {
+                          img.style.display = 'none'
+                        })
+                      }
                       className="relative z-[1] w-full h-full object-cover grayscale-[14%] group-hover:grayscale-0 group-hover:scale-105 transition-all duration-500"
                     />
                     <div className="absolute inset-0 z-[2] bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-between p-3 text-left">
@@ -183,9 +186,11 @@ export const GalleryPage: React.FC = () => {
                       src={item.image}
                       alt={item.caption}
                       loading="lazy"
-                      onError={(e) => {
-                        e.currentTarget.style.display = 'none'
-                      }}
+                      onError={(e) =>
+                        handleMediaErrorWithFlatFallback(e, (img) => {
+                          img.style.display = 'none'
+                        })
+                      }
                       className="relative z-[1] w-full h-full object-cover grayscale-[14%] group-hover:grayscale-0 group-hover:scale-105 transition-all duration-500"
                     />
                     <div className="absolute inset-0 z-[2] bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-between p-3 text-left">
@@ -248,9 +253,11 @@ export const GalleryPage: React.FC = () => {
               src={item.image}
               alt={item.caption}
               loading="lazy"
-              onError={(e) => {
-                e.currentTarget.style.display = 'none'
-              }}
+              onError={(e) =>
+                handleMediaErrorWithFlatFallback(e, (img) => {
+                  img.style.display = 'none'
+                })
+              }
               className="relative z-[1] w-full h-full object-cover grayscale-[15%] group-hover:grayscale-0 group-hover:scale-105 transition-all duration-500"
             />
             <div className="absolute inset-0 z-[2] bg-gradient-to-t from-black/75 via-transparent to-black/15 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-between p-3 text-left">
@@ -317,8 +324,10 @@ export const GalleryPage: React.FC = () => {
               className="max-w-[1100px] w-full flex flex-col items-center gap-4"
             >
               <img
+                key={activeItem.id}
                 src={activeItem.image}
                 alt={activeItem.caption}
+                onError={(e) => handleMediaErrorWithFlatFallback(e)}
                 className="max-h-[76vh] max-w-full object-contain border border-[#313131]"
               />
               <div className="w-full flex items-center justify-between gap-4 font-mono-label text-[10px] uppercase tracking-[0.18em]">

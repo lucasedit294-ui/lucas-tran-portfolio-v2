@@ -6,12 +6,12 @@ import {
   sanitizeChatHistory,
 } from './lucasKnowledge.ts'
 
-test('buildLucasMiniSystemInstruction embeds Lucas identity, all team members, featured works, and scope guardrails', () => {
+test('buildLucasMiniSystemInstruction embeds Lucas identity, all team members, featured works, and smart search guidance', () => {
   const prompt = buildLucasMiniSystemInstruction('vi')
 
   assert.match(prompt, /Lucas-mini/)
-  assert.match(prompt, /PHẠM VI DUY NHẤT/)
-  assert.match(prompt, /TỪ CHỐI NGOÀI PHẠM VI/)
+  assert.match(prompt, /ƯU TIÊN SỐ 1/)
+  assert.match(prompt, /Google Search/)
   assert.match(prompt, /Sony Alpha A7 III & Cinema FX3/)
   assert.match(prompt, /Bài Ca Đất Phương Nam/)
   assert.match(prompt, /The Coffee Factory/)

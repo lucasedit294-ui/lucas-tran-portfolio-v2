@@ -4,6 +4,7 @@ import { ArrowUpRight } from 'lucide-react'
 import { DotExpertiseIcon } from '../components/DotIcons'
 import { usePreferences } from '../context/PreferencesContext'
 import { EXPERTISE_LIST, GEAR_LIST, SITE_INFO } from '../data/site'
+import { handleMediaErrorWithFlatFallback } from '../utils/mediaFallback'
 
 const EASE_CINEMA = [0.22, 1, 0.36, 1] as const
 
@@ -141,6 +142,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onGoContact, onGoWorks }) 
                 src={src}
                 alt={`Lucas Tran BTS ${i + 1}`}
                 loading="lazy"
+                onError={(e) => handleMediaErrorWithFlatFallback(e)}
                 className={`absolute inset-0 w-full h-full object-cover grayscale contrast-[1.1] transition-opacity duration-[1200ms] ease-in-out ${
                   i === slideIdx ? 'opacity-100 scale-[1.03]' : 'opacity-0 scale-100'
                 }`}

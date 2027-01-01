@@ -120,46 +120,44 @@ body {
   display: none;
 }
 
-/* Subtle marquee keyframes for editorial ticker */
+/* Subtle marquee keyframes for editorial ticker & brand strips */
 @keyframes marqueeScroll {
   0% {
-    transform: translateX(0%);
+    transform: translate3d(0%, 0, 0);
   }
   100% {
-    transform: translateX(-50%);
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
 .marquee-track {
   display: flex;
   width: max-content;
+  will-change: transform;
   animation: marqueeScroll 34s linear infinite;
 }
 
 @keyframes marqueeScrollReverse {
   0% {
-    transform: translateX(-50%);
+    transform: translate3d(-50%, 0, 0);
   }
   100% {
-    transform: translateX(0%);
+    transform: translate3d(0%, 0, 0);
   }
 }
 
 .brand-marquee-left {
   display: flex;
   width: max-content;
-  animation: marqueeScroll 46s linear infinite;
+  will-change: transform;
+  animation: marqueeScroll 28s linear infinite;
 }
 
 .brand-marquee-right {
   display: flex;
   width: max-content;
-  animation: marqueeScrollReverse 52s linear infinite;
-}
-
-.brand-marquee-left:hover,
-.brand-marquee-right:hover {
-  animation-play-state: paused;
+  will-change: transform;
+  animation: marqueeScrollReverse 32s linear infinite;
 }
 
 .brand-marquee-mask {
@@ -179,26 +177,32 @@ body {
   );
 }
 
-.marquee-track:hover {
-  animation-play-state: paused;
-}
-
 .bts-marquee-left {
   display: flex;
   width: max-content;
+  will-change: transform;
   animation: marqueeScroll 68s linear infinite;
 }
 
 .bts-marquee-right {
   display: flex;
   width: max-content;
+  will-change: transform;
   animation: marqueeScrollReverse 74s linear infinite;
 }
 
-.bts-marquee-left:hover,
-.bts-marquee-right:hover,
 .bts-marquee-paused {
   animation-play-state: paused !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .brand-marquee-left:hover,
+  .brand-marquee-right:hover,
+  .marquee-track:hover,
+  .bts-marquee-left:hover,
+  .bts-marquee-right:hover {
+    animation-play-state: paused;
+  }
 }
 
 /* Camcorder Viewfinder HUD scanlines & RGB/Orange glitch (AntiAntiArt inspired) */
@@ -502,9 +506,13 @@ html[data-theme='light'] [data-testid='lucas-mini-bubble'] .lucas-mini-bubble-ta
   html {
     scroll-behavior: auto;
   }
+  .brand-marquee-left {
+    animation-duration: 90s;
+  }
+  .brand-marquee-right {
+    animation-duration: 96s;
+  }
   .marquee-track,
-  .brand-marquee-left,
-  .brand-marquee-right,
   .bts-marquee-left,
   .bts-marquee-right,
   .camcorder-glitch-left,

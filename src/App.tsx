@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowUp, ArrowUpRight, Camera, Film, Play } from 'lucide-react'
+import { BrandMarqueeLogo } from './components/BrandMarqueeLogo'
 import { CustomCursor } from './components/CustomCursor'
 import { Header, type PageId } from './components/Header'
 import { HomeBtsCarousel } from './components/HomeBtsCarousel'
@@ -25,6 +26,7 @@ import { GalleryPage } from './pages/GalleryPage'
 import { PhotoPage } from './pages/PhotoPage'
 import { ProjectsHubPage } from './pages/ProjectsHubPage'
 import { TeamPage } from './pages/TeamPage'
+import { handleMediaErrorWithFlatFallback } from './utils/mediaFallback'
 import { mapProjectToBriefPrefill, type BriefPrefill } from './utils/projectCredits'
 import { buildHashUrl, getPageSeoMeta, parseHashRoute } from './utils/routing'
 import { parseVideoUrl } from './utils/video'
@@ -755,9 +757,11 @@ export function App() {
                                       src={tThumb}
                                       alt=""
                                       loading="lazy"
-                                      onError={(e) => {
-                                        e.currentTarget.style.display = 'none'
-                                      }}
+                                      onError={(e) =>
+                                        handleMediaErrorWithFlatFallback(e, (img) => {
+                                          img.style.display = 'none'
+                                        })
+                                      }
                                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                                     />
                                   )}
@@ -837,6 +841,7 @@ export function App() {
                                 src={poster.src}
                                 alt={poster.title || poster.caption}
                                 loading="lazy"
+                                onError={(e) => handleMediaErrorWithFlatFallback(e)}
                                 className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                               />
                               <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/10 to-transparent flex flex-col justify-end p-3 sm:p-3.5">
@@ -887,9 +892,11 @@ export function App() {
                                 src={thumb}
                                 alt=""
                                 loading="lazy"
-                                onError={(e) => {
-                                  e.currentTarget.style.display = 'none'
-                                }}
+                                onError={(e) =>
+                                  handleMediaErrorWithFlatFallback(e, (img) => {
+                                    img.style.display = 'none'
+                                  })
+                                }
                                 className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                               />
                             )}
@@ -1003,6 +1010,11 @@ export function App() {
                           key={previewWork.id}
                           src={previewThumb}
                           alt=""
+                          onError={(e) =>
+                            handleMediaErrorWithFlatFallback(e, (img) => {
+                              img.style.display = 'none'
+                            })
+                          }
                           className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
                         />
                       ) : (
@@ -1069,9 +1081,11 @@ export function App() {
                         src={thumb}
                         alt=""
                         loading="lazy"
-                        onError={(e) => {
-                          e.currentTarget.style.display = 'none'
-                        }}
+                        onError={(e) =>
+                          handleMediaErrorWithFlatFallback(e, (img) => {
+                            img.style.display = 'none'
+                          })
+                        }
                         className="work-card-img w-full h-full object-cover"
                       />
                     ) : (
@@ -1350,9 +1364,9 @@ export function App() {
                 </motion.div>
 
                 <div className="border-t border-b border-[#313131] divide-y divide-[#313131]/70">
-                  {/* Row 1: Tier 1 Global & National Giants (Slow Scroll Left) */}
+                  {/* Row 1: Tier 1 Global & National Giants (Continuous Scroll Left) */}
                   <div className="brand-marquee-mask overflow-hidden py-5 md:py-10 select-none">
-                    <div className="brand-marquee-left items-center">
+                    <div data-testid="brand-marquee-row-1" className="brand-marquee-left items-center">
                       {Array.from({ length: 2 }).map((_, loopIdx) => (
                         <div key={`t1-${loopIdx}`} className="flex items-center shrink-0">
                           {BRAND_LOGOS_TIER1.map((brand) => (
@@ -1361,14 +1375,7 @@ export function App() {
                               title={brand.name}
                               className="flex items-center justify-center px-5 sm:px-8 md:px-12 h-[38px] md:h-[48px] shrink-0"
                             >
-                              <img
-                                src={brand.logoUrl}
-                                alt={brand.name}
-                                loading="lazy"
-                                className={`w-auto object-contain brightness-0 invert opacity-85 hover:opacity-100 transition-opacity duration-300 ${
-                                  brand.scaleClass ?? 'max-h-[28px] md:max-h-[36px]'
-                                }`}
-                              />
+                              <BrandMarqueeLogo brand={brand} tier={1} />
                             </div>
                           ))}
                         </div>
@@ -1376,9 +1383,9 @@ export function App() {
                     </div>
                   </div>
 
-                  {/* Row 2: Tier 2 Entertainment, Consumer & Specialist Brands (Slow Scroll Right) */}
+                  {/* Row 2: Tier 2 Entertainment, Consumer & Specialist Brands (Continuous Scroll Right) */}
                   <div className="brand-marquee-mask overflow-hidden py-5 md:py-10 select-none">
-                    <div className="brand-marquee-right items-center">
+                    <div data-testid="brand-marquee-row-2" className="brand-marquee-right items-center">
                       {Array.from({ length: 2 }).map((_, loopIdx) => (
                         <div key={`t2-${loopIdx}`} className="flex items-center shrink-0">
                           {BRAND_LOGOS_TIER2.map((brand) => (
@@ -1387,14 +1394,7 @@ export function App() {
                               title={brand.name}
                               className="flex items-center justify-center px-5 sm:px-8 md:px-12 h-[36px] md:h-[44px] shrink-0"
                             >
-                              <img
-                                src={brand.logoUrl}
-                                alt={brand.name}
-                                loading="lazy"
-                                className={`w-auto object-contain brightness-0 invert opacity-70 hover:opacity-100 transition-opacity duration-300 ${
-                                  brand.scaleClass ?? 'max-h-[26px] md:max-h-[34px]'
-                                }`}
-                              />
+                              <BrandMarqueeLogo brand={brand} tier={2} />
                             </div>
                           ))}
                         </div>

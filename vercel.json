@@ -5,7 +5,35 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/((?!api/).*)",
+      "source": "/brands/:file",
+      "destination": "/:file"
+    },
+    {
+      "source": "/team/:file",
+      "destination": "/:file"
+    },
+    {
+      "source": "/gallery/:file",
+      "destination": "/:file"
+    },
+    {
+      "source": "/posters/:file",
+      "destination": "/:file"
+    },
+    {
+      "source": "/press/:file",
+      "destination": "/:file"
+    },
+    {
+      "source": "/led-thumbs/:file",
+      "destination": "/:file"
+    },
+    {
+      "source": "/archive-thumbs/:file",
+      "destination": "/:file"
+    },
+    {
+      "source": "/((?!api/|.*\\..*).*)",
       "destination": "/index.html"
     }
   ]

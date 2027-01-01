@@ -9,6 +9,7 @@ import {
   filterTeamByDepartment,
   type TeamDepartmentId,
 } from '../utils/teamRoster'
+import { handleMediaErrorWithFlatFallback } from '../utils/mediaFallback'
 
 const EASE_CINEMA = [0.22, 1, 0.36, 1] as const
 const SPOTLIGHT_INTERVAL_MS = 5000
@@ -174,6 +175,7 @@ export const TeamPage: React.FC<TeamPageProps> = ({ onBookCrew }) => {
                 <img
                   src={active.photo}
                   alt={`${active.firstName} ${active.lastName}`}
+                  onError={(e) => handleMediaErrorWithFlatFallback(e)}
                   style={{ objectPosition: active.photoPos ?? '50% 15%' }}
                   className="w-full h-full object-cover grayscale-[18%] hover:grayscale-0 transition-all duration-700"
                 />
@@ -404,6 +406,7 @@ export const TeamPage: React.FC<TeamPageProps> = ({ onBookCrew }) => {
                     src={member.photo}
                     alt={`${member.firstName} ${member.lastName}`}
                     loading="lazy"
+                    onError={(e) => handleMediaErrorWithFlatFallback(e)}
                     style={{ objectPosition: member.photoPos ?? '50% 15%' }}
                     className={`w-full h-full object-cover transition-all duration-500 ${
                       isSelected
@@ -469,6 +472,7 @@ export const TeamPage: React.FC<TeamPageProps> = ({ onBookCrew }) => {
               src={slide.src}
               alt={`anhemShoot on set ${i + 1}`}
               loading="lazy"
+              onError={(e) => handleMediaErrorWithFlatFallback(e)}
               style={{
                 objectPosition: slide.pos ?? '50% 50%',
                 transitionProperty: 'opacity, transform',
