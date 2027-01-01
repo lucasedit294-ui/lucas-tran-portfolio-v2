@@ -6,6 +6,7 @@ import {
   LUCAS_MINI_MAX_MESSAGE_LENGTH,
   LUCAS_MINI_MODEL,
   needsLiveWebSearch,
+  normalizeSearchQuery,
 } from './lucasMiniService.ts'
 
 test('handleLucasMiniRequest rejects empty or oversized messages with 400', async () => {
@@ -27,83 +28,117 @@ test('handleLucasMiniRequest returns 503 when GEMINI_API_KEY is missing', async 
   assert.ok('error' in res.body && res.body.error.includes('GEMINI_API_KEY'))
 })
 
-test('handleLucasMiniRequest uses gemini-helium directly for general & portfolio queries and enables google_search for live research', async () => {
-  assert.equal(needsLiveWebSearch('Christopher Nolan là ai?'), false)
+test('normalizeSearchQuery strips conversational Vietnamese and English fillers cleanly', () => {
+  assert.equal(normalizeSearchQuery('Christopher Nolan là ai?'), 'Christopher Nolan')
+  assert.equal(normalizeSearchQuery('Tra cứu phim mới nhất của Nolan'), 'phim mới nhất Nolan')
+  assert.equal(normalizeSearchQuery('Who is Denis Villeneuve?'), 'Denis Villeneuve')
+})
+
+test('handleLucasMiniRequest routes portfolio queries directly and augments external queries with fast web research', async () => {
+  assert.equal(needsLiveWebSearch('Các dự án nổi bật của Lucas?'), false)
+  assert.equal(needsLiveWebSearch('Thiết bị quay & báo giá tham khảo?'), false)
+  assert.equal(needsLiveWebSearch('Christopher Nolan là ai?'), true)
   assert.equal(needsLiveWebSearch('Tra cứu phim mới nhất của Nolan'), true)
 
-  const capturedCalls: Array<{ model: string; hasSearch: boolean }> = []
+  const capturedCalls: Array<{ model: string; thinking: string; hasContext: boolean }> = []
+  let webFetchCount = 0
 
-  const generalRes = await handleLucasMiniRequest(
+  const fakeWebFetcher = async () => {
+    webFetchCount += 1
+    return {
+      contextText: '- [Wikipedia: Christopher Nolan] Đạo diễn người Anh - Mỹ nổi tiếng.',
+      sources: [
+        {
+          url: 'https://vi.wikipedia.org/wiki/Christopher_Nolan',
+          title: 'Christopher Nolan · Wikipedia',
+        },
+      ],
+    }
+  }
+
+  const portfolioRes = await handleLucasMiniRequest(
     {
-      message: 'Christopher Nolan là ai?',
+      message: 'Các dự án nổi bật của Lucas?',
       lang: 'vi',
       history: [{ role: 'user', text: 'Chào Lucas-mini' }],
     },
     'test-key',
     async (params) => {
-      capturedCalls.push({ model: params.model, hasSearch: Boolean(params.tools?.length) })
+      capturedCalls.push({
+        model: params.model,
+        thinking: params.generation_config.thinking_level,
+        hasContext: params.input.includes('KẾT QUẢ TRA CỨU NHANH'),
+      })
       return {
-        output_text: '  Christopher Nolan là đạo diễn điện ảnh nổi tiếng với Inception, Interstellar và Oppenheimer.  ',
+        output_text: '  Lucas nổi bật với Bài Ca Đất Phương Nam, The Coffee Factory và ATAD YEP 2026.  ',
       }
-    }
+    },
+    fakeWebFetcher
   )
 
-  assert.equal(generalRes.status, 200)
-  assert.deepEqual(generalRes.body, {
-    reply: 'Christopher Nolan là đạo diễn điện ảnh nổi tiếng với Inception, Interstellar và Oppenheimer.',
+  assert.equal(portfolioRes.status, 200)
+  assert.equal(webFetchCount, 0)
+  assert.deepEqual(portfolioRes.body, {
+    reply: 'Lucas nổi bật với Bài Ca Đất Phương Nam, The Coffee Factory và ATAD YEP 2026.',
   })
-  assert.deepEqual(capturedCalls[0], { model: LUCAS_MINI_MODEL, hasSearch: false })
+  assert.deepEqual(capturedCalls[0], {
+    model: LUCAS_MINI_MODEL,
+    thinking: 'minimal',
+    hasContext: false,
+  })
 
   const searchRes = await handleLucasMiniRequest(
-    { message: 'Tra cứu phim mới nhất của Nolan', lang: 'vi' },
+    { message: 'Christopher Nolan là ai?', lang: 'vi' },
     'test-key',
     async (params) => {
-      capturedCalls.push({ model: params.model, hasSearch: Boolean(params.tools?.length) })
+      capturedCalls.push({
+        model: params.model,
+        thinking: params.generation_config.thinking_level,
+        hasContext: params.input.includes('KẾT QUẢ TRA CỨU NHANH'),
+      })
       return {
-        output_text: 'Phim mới nhất của Christopher Nolan là The Odyssey.',
-        steps: [
-          {
-            type: 'model_output',
-            content: [
-              {
-                type: 'text',
-                annotations: [
-                  { type: 'url_citation', url: 'https://en.wikipedia.org/wiki/Christopher_Nolan', title: 'Wikipedia' },
-                  { type: 'url_citation', url: 'javascript:alert(1)', title: 'Bad URL' },
-                ],
-              },
-            ],
-          },
-        ],
+        output_text:
+          'Christopher Nolan là đạo diễn điện ảnh nổi tiếng với Inception, Interstellar và Oppenheimer.',
       }
-    }
+    },
+    fakeWebFetcher
   )
 
   assert.equal(searchRes.status, 200)
+  assert.equal(webFetchCount, 1)
   assert.deepEqual(searchRes.body, {
-    reply: 'Phim mới nhất của Christopher Nolan là The Odyssey.',
-    sources: [{ url: 'https://en.wikipedia.org/wiki/Christopher_Nolan', title: 'Wikipedia' }],
+    reply:
+      'Christopher Nolan là đạo diễn điện ảnh nổi tiếng với Inception, Interstellar và Oppenheimer.',
+    sources: [
+      {
+        url: 'https://vi.wikipedia.org/wiki/Christopher_Nolan',
+        title: 'Christopher Nolan · Wikipedia',
+      },
+    ],
   })
-  assert.deepEqual(capturedCalls[1], { model: 'gemini-helium', hasSearch: true })
+  assert.deepEqual(capturedCalls[1], {
+    model: 'gemini-3.5-flash-lite',
+    thinking: 'minimal',
+    hasContext: true,
+  })
 })
 
-test('handleLucasMiniRequest falls back cleanly to plain gemini-helium when search grounding hits quota', async () => {
-  let attempts = 0
+test('handleLucasMiniRequest gracefully answers even if web research fails', async () => {
   const res = await handleLucasMiniRequest(
     { message: 'Tra cứu tin tức phim ảnh hôm nay', lang: 'vi' },
     'test-key',
-    async (params) => {
-      attempts += 1
-      if (params.tools?.length) {
-        throw new Error('429 RESOURCE_EXHAUSTED')
-      }
-      return { output_text: 'Mình vẫn trả lời mượt từ kiến thức Gemini Helium nhé!' }
+    async () => ({
+      output_text: 'Mình vẫn trả lời mượt từ kiến thức Gemini Flash Lite nhé!',
+    }),
+    async () => {
+      throw new Error('Network timeout')
     }
   )
 
-  assert.equal(attempts, 2)
   assert.equal(res.status, 200)
-  assert.deepEqual(res.body, { reply: 'Mình vẫn trả lời mượt từ kiến thức Gemini Helium nhé!' })
+  assert.deepEqual(res.body, {
+    reply: 'Mình vẫn trả lời mượt từ kiến thức Gemini Flash Lite nhé!',
+  })
 })
 
 test('extractGroundedSources caps at 3 unique http(s) URLs with fallback host titles', () => {
@@ -131,7 +166,7 @@ test('extractGroundedSources caps at 3 unique http(s) URLs with fallback host ti
 
 test('handleLucasMiniRequest maps upstream quota and auth errors accurately', async () => {
   const quotaRes = await handleLucasMiniRequest(
-    { message: 'Hello', lang: 'en' },
+    { message: 'Chào Lucas', lang: 'en' },
     'test-key',
     async () => {
       throw new Error('429 RESOURCE_EXHAUSTED')
@@ -140,7 +175,7 @@ test('handleLucasMiniRequest maps upstream quota and auth errors accurately', as
   assert.equal(quotaRes.status, 429)
 
   const authRes = await handleLucasMiniRequest(
-    { message: 'Hello', lang: 'en' },
+    { message: 'Chào Lucas', lang: 'en' },
     'test-key',
     async () => {
       throw new Error('403 PERMISSION_DENIED')

@@ -454,10 +454,11 @@ export const TeamPage: React.FC<TeamPageProps> = ({ onBookCrew }) => {
         <div className="flex flex-wrap items-baseline justify-between gap-4 mb-6">
           <div>
             <p className="font-mono-label text-[10px] uppercase tracking-[0.24em] text-[#E34510] mb-1.5">
-              [ {lang === 'vi' ? 'HẬU TRƯỜNG · B&W ARCHIVE' : 'BEHIND THE SCENES · B&W ARCHIVE'} ]
+              [ {lang === 'vi' ? 'HẬU TRƯỜNG · ẢNH ĐEN TRẮNG' : 'BEHIND THE SCENES · B&W ARCHIVE'} ]
             </p>
             <h2 className="text-[26px] sm:text-[34px] font-bold uppercase tracking-[-0.02em] text-[#F3F4F6]">
-              ON SET <span className="text-[#E34510]">IN ACTION</span>
+              {lang === 'vi' ? 'HẬU TRƯỜNG' : 'ON SET'}{' '}
+              <span className="text-[#E34510]">{lang === 'vi' ? 'TÁC NGHIỆP' : 'IN ACTION'}</span>
             </h2>
           </div>
           <span className="font-mono-label text-[10px] uppercase tracking-[0.18em] text-[#666666] tabular-nums">
@@ -488,7 +489,7 @@ export const TeamPage: React.FC<TeamPageProps> = ({ onBookCrew }) => {
           <div className="absolute bottom-3 left-4 right-4 sm:bottom-5 sm:left-6 sm:right-6 flex flex-wrap items-center justify-between gap-3">
             <span className="font-mono-label text-[9px] sm:text-[10px] uppercase tracking-[0.2em] text-white/90 flex items-center gap-2 pointer-events-none">
               <span className="w-2 h-2 rounded-full bg-[#E34510] animate-pulse" />
-              REC · ANHEMSHOOT ON SET
+              REC · {lang === 'vi' ? 'ANHEMSHOOT TẠI HIỆN TRƯỜNG' : 'ANHEMSHOOT ON SET'}
             </span>
 
             {/* Clickable progress pills */}

@@ -1,6 +1,7 @@
 import process from 'node:process'
 import {
   handleLucasMiniRequest,
+  streamLucasMiniResponse,
   type LucasMiniRequestBody,
 } from '../src/server/lucasMiniService.ts'
 
@@ -9,12 +10,18 @@ const JSON_HEADERS = {
   'Cache-Control': 'no-store',
 }
 
+const SSE_HEADERS = {
+  'Content-Type': 'text/event-stream; charset=utf-8',
+  'Cache-Control': 'no-cache, no-transform',
+  'X-Accel-Buffering': 'no',
+}
+
 const MAX_BODY_BYTES = 64 * 1024
 
 /**
  * Vercel Serverless Function endpoint for Lucas-mini AI Assistant.
  * Automatically mounted by Vercel at POST /api/lucas-mini.
- * Requires GEMINI_API_KEY configured in Vercel Project > Settings > Environment Variables.
+ * Supports low-latency SSE streaming (Accept: text/event-stream) and JSON fallback.
  */
 export async function OPTIONS(): Promise<Response> {
   return new Response(null, { status: 204 })
@@ -43,6 +50,30 @@ export async function POST(request: Request): Promise<Response> {
       status: 400,
       headers: JSON_HEADERS,
     })
+  }
+
+  const wantsStream = Boolean(request.headers.get('accept')?.includes('text/event-stream'))
+
+  if (wantsStream) {
+    const encoder = new TextEncoder()
+    const stream = new ReadableStream<Uint8Array>({
+      async start(controller) {
+        try {
+          await streamLucasMiniResponse(payload, process.env.GEMINI_API_KEY, (event) => {
+            controller.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`))
+          })
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : 'Streaming error.'
+          controller.enqueue(
+            encoder.encode(`data: ${JSON.stringify({ type: 'error', error: msg })}\n\n`)
+          )
+        } finally {
+          controller.close()
+        }
+      },
+    })
+
+    return new Response(stream, { status: 200, headers: SSE_HEADERS })
   }
 
   const result = await handleLucasMiniRequest(payload, process.env.GEMINI_API_KEY)

@@ -30,18 +30,18 @@ const SCOPE_TIERS: ScopeTier[] = [
   {
     id: 'social-sprint',
     num: '01',
-    name: { vi: 'Social & Reels Sprint', en: 'Social & Reels Sprint' },
+    name: { vi: 'Gói Video Ngắn & Reels', en: 'Social & Reels Sprint' },
     turnaround: { vi: '3 – 5 ngày bàn giao', en: '3 – 5 day turnaround' },
-    budgetRange: { vi: '15M – 35M VND', en: '$600 – $1.4K' },
+    budgetRange: { vi: '15 – 35 triệu', en: '$600 – $1.4K' },
     summary: {
       vi: 'Tối ưu cho thương hiệu cần chuỗi video dọc TikTok, Reels & Shorts chuẩn nhịp giữ chân 3 giây đầu.',
       en: 'Built for brands launching hook-first TikTok, Instagram Reels, and YouTube Shorts campaigns.',
     },
     includes: {
       vi: [
-        'Quay Sony FX3 + đèn Studio cơ động',
-        '3 – 6 video dọc 9:16 + motion subtitle',
-        'Chỉnh màu thương mại & bản master sạch nhạc',
+        'Quay Sony FX3 + đèn studio cơ động',
+        '3 – 6 video dọc 9:16 + chữ chuyển động bắt mắt',
+        'Chỉnh màu thương mại & bản master sạch âm thanh',
       ],
       en: [
         'Sony FX3 capture + mobile studio lighting',
@@ -60,18 +60,18 @@ const SCOPE_TIERS: ScopeTier[] = [
   {
     id: 'tvc-brand-film',
     num: '02',
-    name: { vi: 'TVC & Brand Film Full-Crew', en: 'TVC & Brand Film Full-Crew' },
+    name: { vi: 'TVC & Phim Thương Hiệu Trọn Gói', en: 'TVC & Brand Film Full-Crew' },
     turnaround: { vi: '7 – 14 ngày trọn gói', en: '7 – 14 day full delivery' },
-    budgetRange: { vi: '50M – 150M+ VND', en: '$2K – $6K+' },
+    budgetRange: { vi: '50 – 150+ triệu', en: '$2K – $6K+' },
     summary: {
-      vi: 'Chuẩn production house cho Agency & Brand: từ Director, DOP, Gaffer đến dựng Offline/Online và Color Grading.',
+      vi: 'Đội ngũ sản xuất trọn gói cho thương hiệu & agency: từ Đạo diễn, DOP, Ánh sáng đến dựng phim và Color Grading.',
       en: 'Full production-house crew for agencies and brands — from Director, DOP & Gaffer to Offline/Online edit and color.',
     },
     includes: {
       vi: [
-        'Treatment hình ảnh + shotlist trước ngày quay',
-        'Ekip anhemShoot: Director, DOP, Head Gaffer',
-        'Master 4K 16:9 + cutdown dọc 9:16 / 1:1',
+        'Đề xuất ý tưởng hình ảnh + kịch bản phân cảnh trước ngày quay',
+        'Đủ ekip anhemShoot: Đạo diễn, DOP, trưởng ánh sáng',
+        'Bản Master 4K 16:9 + bản cắt dọc 9:16 / 1:1',
       ],
       en: [
         'Director’s visual treatment + locked shotlist',
@@ -91,18 +91,18 @@ const SCOPE_TIERS: ScopeTier[] = [
   {
     id: 'event-live',
     num: '03',
-    name: { vi: 'Event Recap & Live Stage', en: 'Event Recap & Live Stage' },
-    turnaround: { vi: 'Same-day / 48h phát sóng', en: 'Same-day / 48h delivery' },
-    budgetRange: { vi: '25M – 80M VND', en: '$1K – $3.2K' },
+    name: { vi: 'Event Recap & Sân Khấu Trực Tiếp', en: 'Event Recap & Live Stage' },
+    turnaround: { vi: 'Trả file trong ngày / 48 giờ', en: 'Same-day / 48h delivery' },
+    budgetRange: { vi: '25 – 80 triệu', en: '$1K – $3.2K' },
     summary: {
-      vi: 'Ghi hình sự kiện doanh nghiệp, concert, activation và trả file tốc độ cao kịp nhịp truyền thông nóng.',
+      vi: 'Ghi hình sự kiện doanh nghiệp, đêm nhạc, kích hoạt thương hiệu và trả video tốc độ cao kịp nhịp truyền thông.',
       en: 'Multi-camera capture for corporate summits, concerts, and activations with fast-turnaround PR delivery.',
     },
     includes: {
       vi: [
-        'Đa máy quay 4K + ghi âm trực tiếp bàn mixer',
-        'Same-day highlight teaser cho báo chí & social',
-        'Aftermovie chính thức + tùy chọn chụp ảnh sự kiện',
+        'Đa máy quay 4K + thu âm trực tiếp từ bàn trộn âm thanh',
+        'Video tóm tắt nhanh trong ngày cho báo chí & mạng xã hội',
+        'Phim tổng kết chính thức + tùy chọn chụp ảnh sự kiện',
       ],
       en: [
         'Multi-camera 4K capture + direct board audio',
@@ -123,9 +123,9 @@ const SCOPE_TIERS: ScopeTier[] = [
 const PROCESS_STEPS = [
   {
     num: '01',
-    title: { vi: 'Brief & Treatment', en: 'Brief & Treatment' },
+    title: { vi: 'Brief & Ý tưởng', en: 'Brief & Treatment' },
     detail: {
-      vi: 'Tiếp nhận mục tiêu chiến dịch, đề xuất hướng kể chuyện, moodboard và báo giá minh bạch trong 24 giờ.',
+      vi: 'Tiếp nhận mục tiêu chiến dịch, đề xuất hướng kể chuyện, bảng định hướng hình ảnh và báo giá minh bạch trong 24 giờ.',
       en: 'Align on campaign goals, visual moodboard, narrative rhythm, and transparent cost breakdown within 24 hours.',
     },
   },

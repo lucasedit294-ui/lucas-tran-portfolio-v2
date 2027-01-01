@@ -65,13 +65,13 @@ export const ProjectsHubPage: React.FC<ProjectsHubPageProps> = ({ onGoVideo, onG
             [ {lang === 'vi' ? 'CHỌN HẠNG MỤC' : 'SELECT DISCIPLINE'} ]
           </p>
           <h1 className="text-[36px] sm:text-[64px] md:text-[80px] font-bold uppercase leading-[0.94] tracking-[-0.03em]">
-            <span className="text-[#E34510]">{lang === 'vi' ? 'DỰ ÁN' : 'PROJECTS'}</span>{' '}
-            <span className="text-[#F3F4F6]">ARCHIVE</span>
+            <span className="text-[#E34510]">{lang === 'vi' ? 'KHO' : 'PROJECTS'}</span>{' '}
+            <span className="text-[#F3F4F6]">{lang === 'vi' ? 'DỰ ÁN' : 'ARCHIVE'}</span>
           </h1>
         </div>
         <p className="font-mono-label text-[10px] sm:text-[11px] uppercase tracking-[0.16em] sm:tracking-[0.18em] text-[#BDBDBD] max-w-sm md:text-right">
           {lang === 'vi'
-            ? 'Chọn Video Production hoặc Photography để xem chi tiết từng album.'
+            ? 'Chọn Sản xuất Video hoặc Chụp ảnh để khám phá chi tiết từng hạng mục.'
             : 'Choose Video Production or Photography to explore each archive.'}
         </p>
       </motion.div>

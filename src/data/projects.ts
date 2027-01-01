@@ -137,7 +137,7 @@ export const SELECTED_WORKS: ProjectItem[] = [
     category: 'TVC & Commercial',
     client: 'Bullsoneshot Việt Nam',
     videoUrl: 'https://youtu.be/Cynm-HKNUkA',
-    thumbnail: 'https://i.ytimg.com/vi/Cynm-HKNUkA/hqdefault.jpg',
+    thumbnail: '/thumb-bullsoneshot-tvc.jpg',
     description: 'TVC giới thiệu giải pháp phụ gia xanh cho động cơ ô tô từ Hàn Quốc.',
   },
   {
@@ -221,8 +221,7 @@ export const SELECTED_WORKS: ProjectItem[] = [
     client: 'KOKOMI',
     videoUrl:
       'https://drive.google.com/file/d/1Gv1AvmsKND3ki8h4V49fMA9vdYWDwoSk/view?usp=drive_link',
-    thumbnail:
-      'https://drive.google.com/thumbnail?id=1Gv1AvmsKND3ki8h4V49fMA9vdYWDwoSk&sz=w1280',
+    thumbnail: '/thumb-kokomi-event.jpg',
     description: 'Video recap chiến dịch và sự kiện cho nhãn hàng KOKOMI.',
   },
   {
@@ -562,8 +561,7 @@ export const SELECTED_WORKS: ProjectItem[] = [
     client: 'ATAD',
     videoUrl:
       'https://drive.google.com/file/d/1jg1gdtCAFSbWEMBp9KJ-PSb5QFUcS-pq/view?usp=drive_link',
-    thumbnail:
-      'https://drive.google.com/thumbnail?id=1jg1gdtCAFSbWEMBp9KJ-PSb5QFUcS-pq&sz=w1280',
+    thumbnail: '/thumb-atad-yep.jpg',
     description: 'Highlight recap tiệc tất niên Year End Party 2026 của ATAD.',
   },
   {

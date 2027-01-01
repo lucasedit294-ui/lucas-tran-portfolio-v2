@@ -497,9 +497,11 @@ export function App() {
                         src={thumb}
                         alt=""
                         loading="lazy"
-                        onError={(e) => {
-                          e.currentTarget.style.display = 'none'
-                        }}
+                        onError={(e) =>
+                          handleMediaErrorWithFlatFallback(e, (img) => {
+                            img.style.display = 'none'
+                          })
+                        }
                         className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                       />
                     )}
@@ -543,22 +545,87 @@ export function App() {
             })}
           </div>
 
-          <div className="mt-6 sm:mt-8 grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-center gap-2.5 sm:gap-4">
+          {/* High-impact 2-Column Cinema Archive Gateway */}
+          <div
+            data-testid="featured-works-cta-gateway"
+            className="mt-8 sm:mt-12 grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-5"
+          >
             <button
               type="button"
               onClick={() => navigate('albums')}
-              className="px-3 sm:px-6 py-2.5 border border-[#313131] hover:border-[#E34510] text-[9.5px] sm:text-[11px] font-mono-label font-bold uppercase tracking-[0.12em] sm:tracking-[0.18em] text-[#F3F4F6] hover:text-[#E34510] transition-colors cursor-pointer text-center"
+              className="group relative flex flex-col justify-between p-5 sm:p-7 md:p-8 bg-[#E34510] hover:bg-[#f25924] text-left transition-all duration-300 cursor-pointer overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
-              {lang === 'vi'
-                ? `TẤT CẢ ${SELECTED_WORKS.length} DỰ ÁN →`
-                : `ALL ${SELECTED_WORKS.length} WORKS →`}
+              <div className="flex items-start justify-between gap-4 mb-5 sm:mb-7">
+                <div className="inline-flex items-center gap-2 font-mono-label text-[9.5px] sm:text-[10.5px] font-bold uppercase tracking-[0.2em] text-white/90">
+                  <Film className="w-4 h-4 shrink-0" />
+                  <span>
+                    {lang === 'vi' ? '01 · DANH MỤC VIDEO ĐẦY ĐỦ' : '01 · COMPLETE FILM ARCHIVE'}
+                  </span>
+                </div>
+                <span className="inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 bg-black/20 group-hover:bg-black/35 text-white transition-colors shrink-0">
+                  <ArrowUpRight className="w-4 h-4 sm:w-5 sm:h-5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </span>
+              </div>
+
+              <div>
+                <div className="flex items-baseline justify-between gap-3">
+                  <p className="text-[20px] sm:text-[26px] md:text-[30px] font-bold uppercase leading-[1.02] tracking-[-0.02em] text-white">
+                    {lang === 'vi'
+                      ? `TẤT CẢ ${SELECTED_WORKS.length} DỰ ÁN`
+                      : `ALL ${SELECTED_WORKS.length} PROJECTS`}
+                  </p>
+                  <span className="font-mono-label text-[24px] sm:text-[32px] font-bold leading-none text-white/30 group-hover:text-white/55 transition-colors tabular-nums shrink-0">
+                    {SELECTED_WORKS.length}+
+                  </span>
+                </div>
+                <p className="mt-2 text-[12.5px] sm:text-[13.5px] leading-relaxed text-white/90 max-w-md">
+                  {lang === 'vi'
+                    ? 'Xem trọn bộ TVC, Live Performance, Event Recap, Short Clip 9:16 và Visual LED sân khấu.'
+                    : 'Browse all TVCs, Live Performances, Event Recaps, 9:16 Short Clips and Stage Visual LED.'}
+                </p>
+                <div className="mt-4 pt-3.5 border-t border-white/25 inline-flex items-center gap-2 font-mono-label text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.18em] text-white">
+                  <span>{lang === 'vi' ? 'MỞ DANH SÁCH 42 DỰ ÁN' : 'EXPLORE ALL 42 WORKS'}</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
+                </div>
+              </div>
             </button>
+
             <button
               type="button"
               onClick={() => navigate('projects')}
-              className="px-3 sm:px-6 py-2.5 bg-[#E34510] hover:bg-[#f25924] text-[9.5px] sm:text-[11px] font-mono-label font-bold uppercase tracking-[0.12em] sm:tracking-[0.18em] text-white transition-colors cursor-pointer text-center"
+              className="group relative flex flex-col justify-between p-5 sm:p-7 md:p-8 bg-[#080808] border border-[#313131] hover:border-[#E34510] text-left transition-all duration-300 cursor-pointer overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E34510]"
             >
-              {lang === 'vi' ? 'KHO VIDEO & ẢNH' : 'OPEN ARCHIVE'}
+              <div className="flex items-start justify-between gap-4 mb-5 sm:mb-7">
+                <div className="inline-flex items-center gap-2 font-mono-label text-[9.5px] sm:text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#E34510]">
+                  <Camera className="w-4 h-4 shrink-0" />
+                  <span>
+                    {lang === 'vi' ? '02 · KHO PHIM & NHIẾP ẢNH' : '02 · FILM & PHOTO VAULT'}
+                  </span>
+                </div>
+                <span className="inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 border border-[#313131] group-hover:border-[#E34510] group-hover:bg-[#E34510] text-[#F3F4F6] group-hover:text-white transition-colors shrink-0">
+                  <ArrowUpRight className="w-4 h-4 sm:w-5 sm:h-5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </span>
+              </div>
+
+              <div>
+                <div className="flex items-baseline justify-between gap-3">
+                  <p className="text-[20px] sm:text-[26px] md:text-[30px] font-bold uppercase leading-[1.02] tracking-[-0.02em] text-[#F3F4F6] group-hover:text-[#E34510] transition-colors">
+                    {lang === 'vi' ? 'KHO VIDEO & ẢNH NỔI BẬT' : 'VIDEO & PHOTO ARCHIVE'}
+                  </p>
+                  <span className="font-mono-label text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.14em] text-[#666666] group-hover:text-[#E34510] transition-colors tabular-nums shrink-0">
+                    {SELECTED_WORKS.length}V · {PHOTO_ALBUMS.length}P
+                  </span>
+                </div>
+                <p className="mt-2 text-[12.5px] sm:text-[13.5px] leading-relaxed text-[#BDBDBD] max-w-md">
+                  {lang === 'vi'
+                    ? `Chọn nhanh giữa ${SELECTED_WORKS.length} dự án phim thương mại và ${PHOTO_ALBUMS.length} bộ ảnh chụp thương hiệu, sự kiện.`
+                    : `Switch seamlessly between ${SELECTED_WORKS.length} video productions and ${PHOTO_ALBUMS.length} commercial photo albums.`}
+                </p>
+                <div className="mt-4 pt-3.5 border-t border-[#313131] group-hover:border-[#E34510]/50 inline-flex items-center gap-2 font-mono-label text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.18em] text-[#E34510]">
+                  <span>{lang === 'vi' ? 'KHÁM PHÁ KHO TƯ LIỆU' : 'OPEN FULL ARCHIVE'}</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
+                </div>
+              </div>
             </button>
           </div>
         </section>
@@ -568,10 +635,22 @@ export function App() {
     const headingTag = (
       <h1 className="text-[36px] sm:text-[60px] md:text-[76px] font-bold uppercase leading-[0.94] tracking-[-0.03em]">
         <span className="text-[#E34510]">
-          {viewMode === 'albums' ? 'PROJECT' : 'SELECTED'}
+          {lang === 'vi'
+            ? viewMode === 'albums'
+              ? 'DANH MỤC'
+              : 'DỰ ÁN'
+            : viewMode === 'albums'
+            ? 'PROJECT'
+            : 'SELECTED'}
         </span>{' '}
         <span className="text-[#F3F4F6]">
-          {viewMode === 'albums' ? 'ALBUMS' : 'WORKS'}
+          {lang === 'vi'
+            ? viewMode === 'albums'
+              ? 'DỰ ÁN'
+              : 'TIÊU BIỂU'
+            : viewMode === 'albums'
+            ? 'ALBUMS'
+            : 'WORKS'}
         </span>
       </h1>
     )
@@ -609,8 +688,15 @@ export function App() {
             )}
             {isDedicatedPage && (
               <p className="font-mono-label text-[9.5px] sm:text-[10px] uppercase tracking-[0.22em] text-[#666666] mb-2 sm:mb-3">
-                [ {viewMode === 'albums' ? 'CATEGORY ARCHIVE' : 'ALL PROJECTS'} ·{' '}
-                {SELECTED_WORKS.length} ITEMS ]
+                [{' '}
+                {lang === 'vi'
+                  ? viewMode === 'albums'
+                    ? 'PHÂN LOẠI THEO HẠNG MỤC'
+                    : 'TOÀN BỘ DỰ ÁN'
+                  : viewMode === 'albums'
+                  ? 'CATEGORY ARCHIVE'
+                  : 'ALL PROJECTS'}{' '}
+                · {SELECTED_WORKS.length} {lang === 'vi' ? 'DỰ ÁN' : 'ITEMS'} ]
               </p>
             )}
             {headingTag}
@@ -630,7 +716,7 @@ export function App() {
                   : 'text-[#666666] hover:text-[#F3F4F6]'
               }`}
             >
-              ALBUMS
+              {lang === 'vi' ? 'THEO HẠNG MỤC' : 'ALBUMS'}
             </button>
             <button
               type="button"
@@ -641,7 +727,7 @@ export function App() {
                   : 'text-[#666666] hover:text-[#F3F4F6]'
               }`}
             >
-              CLEAN
+              {lang === 'vi' ? 'LƯỚI HÌNH' : 'CLEAN'}
             </button>
             <button
               type="button"
@@ -652,7 +738,7 @@ export function App() {
                   : 'text-[#666666] hover:text-[#F3F4F6]'
               }`}
             >
-              INDEX N°
+              {lang === 'vi' ? 'DANH SÁCH' : 'INDEX N°'}
             </button>
           </div>
         </div>
@@ -675,7 +761,13 @@ export function App() {
                     active ? 'text-[#F3F4F6] font-bold' : 'text-[#666666] hover:text-[#BDBDBD]'
                   }`}
                 >
-                  <span>{group.label}</span>
+                  <span>
+                    {lang === 'vi' && group.id === 'ALL'
+                      ? 'TẤT CẢ'
+                      : lang === 'vi' && group.id === 'FILM'
+                      ? 'PHIM ĐIỆN ẢNH'
+                      : group.label}
+                  </span>
                   <sup
                     className={`ml-1 text-[9px] tabular-nums ${
                       active ? 'text-[#E34510]' : 'text-[#444444]'
@@ -715,8 +807,10 @@ export function App() {
                       {cat.title}
                     </h3>
                     <span className="font-mono-label text-[10px] uppercase tracking-[0.2em] text-[#666666]">
-                      {String(items.length).padStart(2, '0')} ALBUM{items.length > 1 ? 'S' : ''} ·{' '}
-                      {String(totalUnits).padStart(2, '0')} ITEMS
+                      {String(items.length).padStart(2, '0')}{' '}
+                      {lang === 'vi' ? 'DỰ ÁN' : `ALBUM${items.length > 1 ? 'S' : ''}`} ·{' '}
+                      {String(totalUnits).padStart(2, '0')}{' '}
+                      {lang === 'vi' ? 'TÁC PHẨM' : 'ITEMS'}
                     </span>
                   </div>
 
@@ -1201,18 +1295,18 @@ export function App() {
                   )}
 
                   <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/20" />
-                  {/* Mobile touch-friendly Play Showreel pill */}
+                  {/* Mobile touch-friendly Play Showreel button */}
                   <div className="sm:hidden absolute bottom-2.5 left-2.5 inline-flex items-center gap-2 px-3 py-1.5 border border-[#F3F4F6]/70 bg-black/75 backdrop-blur-sm">
                     <Play className="w-3 h-3 fill-[#E34510] text-[#E34510]" />
                     <span className="font-mono-label text-[9px] font-bold uppercase tracking-[0.18em] text-[#F3F4F6]">
-                      PLAY SHOWREEL
+                      {lang === 'vi' ? 'XEM SHOWREEL' : 'PLAY SHOWREEL'}
                     </span>
                   </div>
                   <div className="hidden sm:flex absolute inset-0 items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-black/35">
                     <div className="inline-flex items-center gap-3 px-6 py-3 border border-[#F3F4F6]/80 bg-black/60 backdrop-blur-sm">
                       <Play className="w-4 h-4 fill-[#E34510] text-[#E34510]" />
                       <span className="font-mono-label text-[11px] font-bold uppercase tracking-[0.22em] text-[#F3F4F6]">
-                        PLAY SHOWREEL
+                        {lang === 'vi' ? 'XEM SHOWREEL' : 'PLAY SHOWREEL'}
                       </span>
                     </div>
                   </div>
@@ -1262,7 +1356,9 @@ export function App() {
                         <span className="text-[#E34510] font-bold not-italic ml-1 text-[1.15em] leading-none">”</span>
                       </p>
                       <footer className="mt-2 sm:mt-2.5 font-mono-label text-[8.5px] sm:text-[10px] uppercase tracking-[0.16em] sm:tracking-[0.2em] text-[#666666]">
-                        — LUCAS TRAN · DIRECTOR&apos;S NOTE
+                        {lang === 'vi'
+                          ? '— LUCAS TRAN · GHI CHÚ ĐẠO DIỄN'
+                          : "— LUCAS TRAN · DIRECTOR'S NOTE"}
                       </footer>
                     </blockquote>
                   </motion.div>
@@ -1349,11 +1445,19 @@ export function App() {
                 >
                   <div>
                     <p className="font-mono-label text-[9.5px] sm:text-[10px] uppercase tracking-[0.22em] text-[#666666] mb-1.5 sm:mb-2">
-                      [ 18+ BRANDS &amp; CLIENTS · TIERED ARCHIVE ]
+                      [{' '}
+                      {lang === 'vi'
+                        ? '18+ THƯƠNG HIỆU & ĐỐI TÁC ĐỒNG HÀNH'
+                        : '18+ BRANDS & CLIENTS · TIERED ARCHIVE'}{' '}
+                      ]
                     </p>
                     <h2 className="text-[28px] sm:text-[42px] md:text-[48px] font-bold uppercase leading-[1.02] tracking-[-0.02em]">
-                      <span className="text-[#F3F4F6]">COLLAB WITH</span>{' '}
-                      <span className="text-[#E34510]">BRANDS</span>
+                      <span className="text-[#F3F4F6]">
+                        {lang === 'vi' ? 'KHÁCH HÀNG' : 'COLLAB WITH'}
+                      </span>{' '}
+                      <span className="text-[#E34510]">
+                        {lang === 'vi' ? 'THƯƠNG HIỆU' : 'BRANDS'}
+                      </span>
                     </h2>
                   </div>
                   <p className="font-mono-label text-[9px] sm:text-[10px] uppercase tracking-[0.16em] text-[#666666]">
@@ -1421,20 +1525,28 @@ export function App() {
                 <div className="marquee-track font-bold uppercase text-[22px] md:text-[32px] tracking-[0.04em] text-[#F3F4F6]/85">
                   {Array.from({ length: 2 }).map((_, loopIdx) => (
                     <div key={loopIdx} className="flex items-center shrink-0">
-                      {['VISUALIZE.', 'RECORD.', 'EDIT.', 'GRADE.', 'DELIVER.', 'INSPIRE.'].map(
-                        (word) => (
-                          <span key={`${loopIdx}-${word}`} className="inline-flex items-center">
-                            <span className="px-6 md:px-10">{word}</span>
-                            <span className="text-[#E34510]">✳</span>
-                          </span>
-                        )
-                      )}
+                      {(lang === 'vi'
+                        ? [
+                            'Ý TƯỞNG.',
+                            'GHI HÌNH.',
+                            'DỰNG PHIM.',
+                            'CHỈNH MÀU.',
+                            'BÀN GIAO.',
+                            'TRUYỀN CẢM HỨNG.',
+                          ]
+                        : ['VISUALIZE.', 'RECORD.', 'EDIT.', 'GRADE.', 'DELIVER.', 'INSPIRE.']
+                      ).map((word) => (
+                        <span key={`${loopIdx}-${word}`} className="inline-flex items-center">
+                          <span className="px-6 md:px-10">{word}</span>
+                          <span className="text-[#E34510]">✳</span>
+                        </span>
+                      ))}
                     </div>
                   ))}
                 </div>
               </div>
 
-              {/* 6. DROP US A LINE TEASER */}
+              {/* 6. CONTACT TEASER */}
               <footer
                 id="contact"
                 className="px-4 sm:px-5 md:px-10 pt-12 md:pt-28 pb-12 md:pb-16 max-w-[1440px] mx-auto"
@@ -1442,9 +1554,19 @@ export function App() {
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 items-start">
                   <div className="lg:col-span-5 flex flex-row lg:flex-col items-end lg:items-start justify-between gap-4">
                     <h2 className="text-[40px] sm:text-[62px] md:text-[72px] font-bold uppercase leading-[0.94] tracking-[-0.03em]">
-                      <span className="block text-[#F3F4F6]">DROP</span>
-                      <span className="block text-[#E34510]">US</span>
-                      <span className="block text-[#F3F4F6]">A LINE</span>
+                      {lang === 'vi' ? (
+                        <>
+                          <span className="block text-[#F3F4F6]">LIÊN HỆ</span>
+                          <span className="block text-[#E34510]">HỢP TÁC</span>
+                          <span className="block text-[#F3F4F6]">NGAY</span>
+                        </>
+                      ) : (
+                        <>
+                          <span className="block text-[#F3F4F6]">DROP</span>
+                          <span className="block text-[#E34510]">US</span>
+                          <span className="block text-[#F3F4F6]">A LINE</span>
+                        </>
+                      )}
                     </h2>
                     <button
                       type="button"
@@ -1498,8 +1620,15 @@ export function App() {
                 </div>
 
                 <div className="mt-8 sm:mt-10 pt-5 sm:pt-6 pr-20 sm:pr-16 border-t border-[#313131] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3 font-mono-label text-[9px] sm:text-[10px] uppercase tracking-[0.16em] sm:tracking-[0.18em] text-[#666666]">
-                  <span>© {new Date().getFullYear()} LUCAS TRAN. ALL RIGHTS RESERVED.</span>
-                  <span>VIDEOGRAPHER &amp; FILM PRODUCER · SAIGON</span>
+                  <span>
+                    © {new Date().getFullYear()} LUCAS TRAN.{' '}
+                    {lang === 'vi' ? 'BẢN QUYỀN ĐƯỢC BẢO LƯU.' : 'ALL RIGHTS RESERVED.'}
+                  </span>
+                  <span>
+                    {lang === 'vi'
+                      ? 'ĐẠO DIỄN HÌNH ẢNH & SẢN XUẤT PHIM · SÀI GÒN'
+                      : 'VIDEOGRAPHER & FILM PRODUCER · SAIGON'}
+                  </span>
                 </div>
               </footer>
             </motion.div>

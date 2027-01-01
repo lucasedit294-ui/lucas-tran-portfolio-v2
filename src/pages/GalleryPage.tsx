@@ -53,7 +53,7 @@ export const GalleryPage: React.FC = () => {
         <div>
           <p className="font-mono-label text-[9.5px] sm:text-[10px] uppercase tracking-[0.2em] sm:tracking-[0.24em] text-[#666666] mb-2 sm:mb-3">
             {lang === 'vi'
-              ? 'HẬU TRƯỜNG · ON SET · BỘ SƯU TẬP THIẾT BỊ · TỰ CUỘN NGẪU NHIÊN'
+              ? 'HẬU TRƯỜNG · HIỆN TRƯỜNG · BỘ SƯU TẬP THIẾT BỊ · TỰ CUỘN NGẪU NHIÊN'
               : 'BEHIND THE SCENES · ON SET · GEAR ARCHIVE · SHUFFLED AUTO-REEL'}
           </p>
           <h1 className="text-[36px] sm:text-[60px] md:text-[76px] font-bold uppercase leading-[0.94] tracking-[-0.03em]">

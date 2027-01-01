@@ -153,7 +153,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onGoContact, onGoWorks }) 
             <div className="absolute bottom-2 left-2.5 right-2.5 sm:bottom-2.5 sm:left-3 sm:right-3 flex items-center justify-between font-mono-label text-[8px] sm:text-[9px] uppercase tracking-[0.14em] sm:tracking-[0.2em] text-white/90 pointer-events-none">
               <span className="flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#E34510] animate-pulse" />
-                ON SET
+                {lang === 'vi' ? 'HIỆN TRƯỜNG' : 'ON SET'}
               </span>
               <span className="tabular-nums">
                 {String(slideIdx + 1).padStart(2, '0')} / {BTS_SLIDESHOW_PHOTOS.length}
@@ -230,7 +230,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onGoContact, onGoWorks }) 
                 Sony Camera
               </p>
               <p className="font-mono-label text-[9px] md:text-[10px] uppercase tracking-[0.16em] text-[#666666] mt-2">
-                4K PIPELINE
+                {lang === 'vi' ? 'HỆ THỐNG QUAY 4K' : '4K PIPELINE'}
               </p>
             </motion.div>
           </div>
@@ -259,7 +259,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onGoContact, onGoWorks }) 
       <section id="about-expertise" className="mb-20 pt-10 border-t border-[#313131]">
         <div className="mb-10">
           <p className="font-mono-label text-[10px] uppercase tracking-[0.24em] text-[#E34510] mb-2">
-            CAPABILITIES
+            {lang === 'vi' ? 'NĂNG LỰC CỐT LÕI' : 'CAPABILITIES'}
           </p>
           <h2 className="text-[32px] md:text-[48px] font-bold uppercase leading-none tracking-[-0.02em]">
             <span className="text-[#F3F4F6]">{lang === 'vi' ? 'LĨNH VỰC' : 'CORE'}</span>{' '}
@@ -301,7 +301,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onGoContact, onGoWorks }) 
       <section id="about-gear" className="pt-10 border-t border-[#313131]">
         <div className="mb-8">
           <p className="font-mono-label text-[10px] uppercase tracking-[0.24em] text-[#E34510] mb-2">
-            WORKSTATION &amp; EQUIPMENT
+            {lang === 'vi' ? 'MÁY QUAY & HỆ THỐNG HẬU KỲ' : 'WORKSTATION & EQUIPMENT'}
           </p>
           <h2 className="text-[32px] md:text-[48px] font-bold uppercase leading-none tracking-[-0.02em]">
             <span className="text-[#F3F4F6]">{lang === 'vi' ? 'THIẾT BỊ' : 'GEAR'}</span>{' '}

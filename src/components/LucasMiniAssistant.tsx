@@ -15,6 +15,7 @@ interface ChatMessage {
   text: string
   sources?: ChatSource[]
   isError?: boolean
+  isStreaming?: boolean
 }
 
 interface LucasMiniAssistantProps {
@@ -26,13 +27,13 @@ const EASE_CINEMA = [0.22, 1, 0.36, 1] as const
 const QUICK_PROMPTS = {
   vi: [
     'Các dự án nổi bật của Lucas?',
-    'Đội ngũ LUCASTEAM có những ai?',
     'Thiết bị quay & báo giá tham khảo?',
+    'Christopher Nolan là ai?',
   ],
   en: [
     'What are Lucas’s featured projects?',
-    'Who is on the LUCASTEAM crew?',
     'Camera gear & reference packages?',
+    'Who is Christopher Nolan?',
   ],
 }
 
@@ -42,8 +43,8 @@ function createWelcomeMessage(lang: 'vi' | 'en'): ChatMessage {
     role: 'assistant',
     text:
       lang === 'vi'
-        ? 'Xin chào! Mình là Lucas-mini. Cần hỏi về Lucas Tran, ekip LUCASTEAM, dự án TVC/Event, báo giá hay tra cứu nhanh chuyện phim ảnh cứ nhắn tớ nhé.'
-        : 'Hi there! I’m Lucas-mini. Ask me about Lucas Tran, LUCASTEAM crew, featured projects, quotes, or any quick cinema & production question.',
+        ? 'Xin chào! Mình là Lucas-mini. Cần hỏi về Lucas Tran, ekip LUCASTEAM, báo giá quay dựng hay tra cứu nhanh kiến thức qua Google cứ nhắn tớ nhé.'
+        : 'Hi there! I’m Lucas-mini. Ask me about Lucas Tran, LUCASTEAM crew, pricing, or any quick question powered by Google Search.',
   }
 }
 
@@ -66,6 +67,7 @@ export const LucasMiniAssistant: React.FC<LucasMiniAssistantProps> = ({ onGoCont
   const [open, setOpen] = useState(false)
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
+  const [searchingWeb, setSearchingWeb] = useState(false)
   const [hovered, setHovered] = useState(false)
   const [greetingReady, setGreetingReady] = useState(false)
   const [welcomeWave, setWelcomeWave] = useState(false)
@@ -143,15 +145,21 @@ export const LucasMiniAssistant: React.FC<LucasMiniAssistantProps> = ({ onGoCont
       .slice(-8)
       .map((m) => ({ role: m.role, text: m.text }))
 
+    const assistantMsgId = `a-${Date.now()}`
+
     setMessages((prev) => [...prev, userMsg])
     setInput('')
     setLoading(true)
+    setSearchingWeb(false)
     setLastFailedPrompt(null)
 
     try {
       const response = await fetch('/api/lucas-mini', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'text/event-stream, application/json',
+        },
         body: JSON.stringify({
           message: trimmed,
           history: historyPayload,
@@ -159,6 +167,102 @@ export const LucasMiniAssistant: React.FC<LucasMiniAssistantProps> = ({ onGoCont
         }),
       })
 
+      const contentType = response.headers.get('content-type') || ''
+
+      // Live SSE streaming path (Express & Vercel)
+      if (response.ok && contentType.includes('text/event-stream') && response.body) {
+        const reader = response.body.getReader()
+        const decoder = new TextDecoder()
+        let buffer = ''
+        let accumulated = ''
+        let receivedSources: ChatSource[] | undefined
+        let streamError: string | null = null
+        let bubbleInserted = false
+
+        const upsertStreamingBubble = (text: string, isStreaming: boolean, sources?: ChatSource[]) => {
+          setMessages((prev) => {
+            if (!bubbleInserted) {
+              bubbleInserted = true
+              return [
+                ...prev,
+                {
+                  id: assistantMsgId,
+                  role: 'assistant',
+                  text,
+                  sources,
+                  isStreaming,
+                },
+              ]
+            }
+            return prev.map((m) =>
+              m.id === assistantMsgId ? { ...m, text, sources, isStreaming } : m
+            )
+          })
+        }
+
+        const processLine = (line: string) => {
+          if (!line.startsWith('data:')) return
+          const jsonStr = line.slice(5).trim()
+          if (!jsonStr) return
+          try {
+            const event = JSON.parse(jsonStr) as {
+              type?: string
+              text?: string
+              searched?: boolean
+              sources?: ChatSource[]
+              error?: string
+            }
+            if (event.type === 'meta') {
+              setSearchingWeb(Boolean(event.searched))
+            } else if (event.type === 'delta' && event.text) {
+              accumulated += event.text
+              upsertStreamingBubble(accumulated, true, receivedSources)
+            } else if (event.type === 'done') {
+              if (Array.isArray(event.sources) && event.sources.length > 0) {
+                receivedSources = event.sources
+              }
+              if (accumulated.trim()) {
+                upsertStreamingBubble(accumulated.trim(), false, receivedSources)
+              }
+            } else if (event.type === 'error' && event.error) {
+              streamError = event.error
+            }
+          } catch {
+            // Ignore malformed SSE keep-alive chunks
+          }
+        }
+
+        while (true) {
+          const { done, value } = await reader.read()
+          if (done) break
+          buffer += decoder.decode(value, { stream: true })
+          const lines = buffer.split('\n')
+          buffer = lines.pop() ?? ''
+          for (const line of lines) {
+            processLine(line.trim())
+          }
+        }
+        if (buffer.trim()) {
+          processLine(buffer.trim())
+        }
+
+        if (streamError && !accumulated.trim()) {
+          throw new Error(streamError)
+        }
+        if (!accumulated.trim()) {
+          throw new Error(
+            lang === 'vi'
+              ? 'Lucas-mini chưa nhận được phản hồi. Bạn thử hỏi lại nhé.'
+              : 'Lucas-mini received an empty response. Please try again.'
+          )
+        }
+
+        // Ensure streaming cursor is cleared at end
+        upsertStreamingBubble(accumulated.trim(), false, receivedSources)
+        return
+      }
+
+      // Standard JSON fallback path
       const data = (await response.json().catch(() => ({}))) as {
         reply?: string
         sources?: ChatSource[]
@@ -177,7 +281,7 @@ export const LucasMiniAssistant: React.FC<LucasMiniAssistantProps> = ({ onGoCont
       setMessages((prev) => [
         ...prev,
         {
-          id: `a-${Date.now()}`,
+          id: assistantMsgId,
           role: 'assistant',
           text: data.reply!,
           sources: Array.isArray(data.sources) ? data.sources : undefined,
@@ -192,7 +296,7 @@ export const LucasMiniAssistant: React.FC<LucasMiniAssistantProps> = ({ onGoCont
           : 'Connection error reaching Lucas-mini.'
       setLastFailedPrompt(trimmed)
       setMessages((prev) => [
-        ...prev,
+        ...prev.filter((m) => m.id !== assistantMsgId),
         {
           id: `err-${Date.now()}`,
           role: 'assistant',
@@ -202,6 +306,7 @@ export const LucasMiniAssistant: React.FC<LucasMiniAssistantProps> = ({ onGoCont
       ])
     } finally {
       setLoading(false)
+      setSearchingWeb(false)
     }
   }
 
@@ -222,6 +327,7 @@ export const LucasMiniAssistant: React.FC<LucasMiniAssistantProps> = ({ onGoCont
 
   const showQuickPrompts = messages.length <= 1 && !loading
   const showGreetingBubble = !open && greetingReady && !bubbleDismissed
+  const hasActiveStreamingBubble = messages.some((m) => m.isStreaming)
 
   return (
     <div className="fixed right-3 bottom-3.5 md:right-7 md:bottom-11 z-[60] flex flex-col items-end">
@@ -250,8 +356,8 @@ export const LucasMiniAssistant: React.FC<LucasMiniAssistantProps> = ({ onGoCont
                   </span>
                   <p className="font-mono-label text-[8.5px] uppercase tracking-[0.14em] text-[#666666] truncate">
                     {lang === 'vi'
-                      ? 'TRỢ LÝ PORTFOLIO · LUCAS TRAN'
-                      : 'PORTFOLIO ASSISTANT · LUCAS TRAN'}
+                      ? 'TRỢ LÝ AI · PORTFOLIO & GOOGLE'
+                      : 'AI ASSISTANT · PORTFOLIO & SEARCH'}
                   </p>
                 </div>
               </div>
@@ -298,6 +404,12 @@ export const LucasMiniAssistant: React.FC<LucasMiniAssistantProps> = ({ onGoCont
                     }`}
                   >
                     {msg.role === 'assistant' ? renderFormattedText(msg.text) : msg.text}
+                    {msg.isStreaming && (
+                      <span
+                        aria-hidden="true"
+                        className="inline-block w-1.5 h-3.5 ml-1 align-middle bg-[#E34510] animate-pulse"
+                      />
+                    )}
                     {msg.role === 'assistant' && msg.sources && msg.sources.length > 0 && (
                       <div className="mt-2 pt-2 border-t border-[#313131]/80 flex flex-wrap gap-1.5">
                         {msg.sources.map((src) => (
@@ -318,11 +430,19 @@ export const LucasMiniAssistant: React.FC<LucasMiniAssistantProps> = ({ onGoCont
                 </div>
               ))}
 
-              {loading && (
+              {loading && !hasActiveStreamingBubble && (
                 <div className="flex justify-start">
                   <div className="px-3 py-2 bg-black border border-[#313131] font-mono-label text-[10px] uppercase tracking-[0.16em] text-[#BDBDBD] flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#E34510] animate-ping" />
-                    <span>{lang === 'vi' ? 'LUCAS-MINI ĐANG TRẢ LỜI...' : 'THINKING...'}</span>
+                    <span className="w-1.5 h-1.5 bg-[#E34510]" />
+                    <span>
+                      {searchingWeb
+                        ? lang === 'vi'
+                          ? 'ĐANG TRA GOOGLE...'
+                          : 'SEARCHING GOOGLE...'
+                        : lang === 'vi'
+                        ? 'LUCAS-MINI ĐANG TRẢ LỜI...'
+                        : 'ANSWERING...'}
+                    </span>
                   </div>
                 </div>
               )}
@@ -370,8 +490,8 @@ export const LucasMiniAssistant: React.FC<LucasMiniAssistantProps> = ({ onGoCont
                   disabled={loading}
                   placeholder={
                     lang === 'vi'
-                      ? 'Hỏi về Lucas, LUCASTEAM, dự án...'
-                      : 'Ask about Lucas, crew, or works...'
+                      ? 'Hỏi về Lucas, báo giá, hoặc tra Google...'
+                      : 'Ask about Lucas, quotes, or search...'
                   }
                   aria-label={lang === 'vi' ? 'Nhập câu hỏi cho Lucas-mini' : 'Ask Lucas-mini'}
                   className="flex-1 bg-[#050505] border border-[#313131] focus:border-[#E34510] outline-none px-3 py-2 text-[12.5px] text-[#F3F4F6] placeholder:text-[#666666] disabled:opacity-60"
@@ -388,7 +508,7 @@ export const LucasMiniAssistant: React.FC<LucasMiniAssistantProps> = ({ onGoCont
 
               <div className="flex items-center justify-between gap-2 pt-0.5">
                 <span className="font-mono-label text-[8px] uppercase tracking-[0.14em] text-[#666666]">
-                  {lang === 'vi' ? 'CHỈ HỖ TRỢ THÔNG TIN TRÊN WEB' : 'PORTFOLIO SCOPE ONLY'}
+                  {lang === 'vi' ? 'PORTFOLIO + TRA CỨU GOOGLE' : 'PORTFOLIO + GOOGLE SEARCH'}
                 </span>
                 <button
                   type="button"
@@ -498,4 +618,3 @@ export const LucasMiniAssistant: React.FC<LucasMiniAssistantProps> = ({ onGoCont
     </div>
   )
 }
-

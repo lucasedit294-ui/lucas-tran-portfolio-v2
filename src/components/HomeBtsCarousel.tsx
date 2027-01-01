@@ -42,7 +42,7 @@ export const HomeBtsCarousel: React.FC<HomeBtsCarouselProps> = ({
         >
           <p className="font-mono-label text-[9.5px] sm:text-[10px] uppercase tracking-[0.22em] text-[#666666] mb-1.5 sm:mb-2">
             [ {lang === 'vi' ? 'THƯ VIỆN · TỰ CUỘN NGẪU NHIÊN' : 'GALLERY · RANDOM AUTO-REEL'} ·{' '}
-            {VISUAL_GALLERY.length} FRAMES ]
+            {VISUAL_GALLERY.length} {lang === 'vi' ? 'KHUNG HÌNH' : 'FRAMES'} ]
           </p>
           <h2 className="text-[28px] sm:text-[42px] md:text-[48px] font-bold uppercase leading-[1.02] tracking-[-0.02em]">
             <span className="text-[#F3F4F6]">{lang === 'vi' ? 'THƯ VIỆN' : 'VISUAL'}</span>{' '}
@@ -87,7 +87,7 @@ export const HomeBtsCarousel: React.FC<HomeBtsCarouselProps> = ({
         {lang === 'vi'
           ? 'RÊ CHUỘT ĐỂ DỪNG · BẤM ẢNH ĐỂ MỞ THƯ VIỆN ĐẦY ĐỦ'
           : 'HOVER TO PAUSE · CLICK ANY FRAME FOR FULL GALLERY'}{' '}
-        · {SITE_INFO.location}
+        {lang === 'vi' ? 'SÀI GÒN, VIỆT NAM' : SITE_INFO.location}
       </p>
 
       {/* Dual opposing auto-scrolling randomized BTS filmstrips */}

@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import express from 'express'
 import {
   handleLucasMiniRequest,
+  streamLucasMiniResponse,
   type LucasMiniRequestBody,
 } from './src/server/lucasMiniService.ts'
 
@@ -20,10 +21,30 @@ async function createServer() {
   app.use(express.json({ limit: '64kb' }))
 
   app.post('/api/lucas-mini', async (req, res) => {
-    const result = await handleLucasMiniRequest(
-      req.body as LucasMiniRequestBody,
-      process.env.GEMINI_API_KEY
-    )
+    const payload = req.body as LucasMiniRequestBody
+    const wantsStream = Boolean(req.headers.accept?.includes('text/event-stream'))
+
+    if (wantsStream) {
+      res.status(200)
+      res.setHeader('Content-Type', 'text/event-stream; charset=utf-8')
+      res.setHeader('Cache-Control', 'no-cache, no-transform')
+      res.setHeader('Connection', 'keep-alive')
+      res.setHeader('X-Accel-Buffering', 'no')
+      res.flushHeaders?.()
+
+      await streamLucasMiniResponse(payload, process.env.GEMINI_API_KEY, (event) => {
+        if (!res.writableEnded) {
+          res.write(`data: ${JSON.stringify(event)}\n\n`)
+        }
+      })
+
+      if (!res.writableEnded) {
+        res.end()
+      }
+      return
+    }
+
+    const result = await handleLucasMiniRequest(payload, process.env.GEMINI_API_KEY)
     res.status(result.status).json(result.body)
   })
 
