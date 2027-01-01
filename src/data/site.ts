@@ -44,10 +44,14 @@ export const SITE_INFO = {
     'https://framerusercontent.com/images/T8VZmv8jycoAOqWfHAzQ2tQ5K8.jpg?width=806&height=815',
   portraitAbout:
     'https://framerusercontent.com/images/QYkT4f0OqA7rpeWUUHOvM6i4Bw8.png?width=2048&height=1365',
-  introQuoteVi:
-    'Tôi luôn bị thu hút bởi ý tưởng về những đa tầng của thực tại. Tôi tin rằng khán giả cực kỳ nhạy bén trong việc nhận ra đâu là những thước phim sống động mang hơi thở thực tế, và đâu chỉ đơn thuần là một tập hợp các điểm ảnh vô hồn.',
+  educationVi: 'Tốt nghiệp loại Xuất sắc ngành Truyền thông — Trường Đại học Văn hóa TP.HCM',
+  educationEn: 'Graduated with Distinction in Communications — Ho Chi Minh City University of Culture',
+  introHeadlineVi: 'Tư duy truyền thông bài bản, tay nghề thực chiến từ phim trường đến bàn dựng.',
+  introHeadlineEn: 'Grounded in communications theory, forged on set from first frame to final master.',
   introBioVi:
-    'Hơn 4 năm thực chiến tại Sài Gòn trong lĩnh vực sản xuất TVC, Viral Video, Short-form Video và hậu kỳ điện ảnh — đồng hành cùng các thương hiệu và đội ngũ sáng tạo từ ý tưởng đến khung hình cuối cùng.',
+    'Tốt nghiệp loại Xuất sắc ngành Truyền thông tại Trường Đại học Văn hóa TP.HCM, tôi mang theo nền tảng tư duy câu chuyện bài bản bước vào hơn 4 năm thực chiến tại Sài Gòn trong lĩnh vực sản xuất TVC, Brand Film, Live Performance, Event Recap và Short-form Video. Từ việc cầm máy Sony Cinema FX3, xử lý ánh sáng phim trường đến dựng nhịp, thiết kế chuyển động và chỉnh màu hậu kỳ, tôi luôn đặt sự chỉn chu trong từng khung hình và niềm đam mê kể chuyện chân thực làm kim chỉ nam cho mọi sản phẩm.',
+  introBioEn:
+    'Graduated with Distinction in Communications from Ho Chi Minh City University of Culture, I pair structured storytelling fundamentals with over 4 years of hands-on production in Saigon across TVCs, Brand Films, Live Performances, Event Recaps, and Short-form Video. From operating Sony Cinema FX3 rigs and shaping on-set lighting to precision editing, motion pacing, and commercial color grading, every frame is built with craft, discipline, and genuine creative passion.',
   philosophyQuoteEn:
     'Good product feels effortless. That effortlessness is engineered — no position, just working.',
 }
@@ -133,12 +137,6 @@ export const VISUAL_GALLERY: GalleryItem[] = [
       'https://framerusercontent.com/images/QYkT4f0OqA7rpeWUUHOvM6i4Bw8.png?width=2048&height=1365',
     caption: 'On set — camera & tripod setup',
     isVideo: true,
-  },
-  {
-    id: 'old-02',
-    image:
-      'https://framerusercontent.com/images/T8VZmv8jycoAOqWfHAzQ2tQ5K8.jpg?width=806&height=815',
-    caption: 'Lucas Tran — Saigon portrait',
   },
   {
     id: 'old-03',

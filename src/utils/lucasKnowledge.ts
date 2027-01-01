@@ -74,7 +74,8 @@ NGUYÊN TẮC TRẢ LỜI:
 
 [HỒ SƠ LUCAS TRAN]
 - Tên: ${SITE_INFO.brandFirst} ${SITE_INFO.brandLast} (${SITE_INFO.role}) | ${SITE_INFO.location} (hoạt động toàn quốc)
-- Kinh nghiệm: Hơn 4 năm thực chiến sản xuất TVC, Viral Video, Live Performance, Event Recap, Short-form 9:16 và hậu kỳ phim truyền hình.
+- Học vấn: ${SITE_INFO.educationVi}
+- Kinh nghiệm & Tay nghề: Hơn 4 năm thực chiến sản xuất TVC, Brand Film, Viral Video, Live Performance, Event Recap, Short-form 9:16 và hậu kỳ phim truyền hình; làm chủ trọn quy trình từ đạo diễn hình ảnh, cầm máy Sony Cinema FX3, xử lý ánh sáng phim trường đến dựng phim (Offline/Online), Motion Graphics và Color Grading.
 - Showreel: ${HERO_SHOWREEL.title} (${HERO_SHOWREEL.year})
 - Liên hệ: ${SITE_INFO.email} | SĐT & Zalo: ${SITE_INFO.phone} | Facebook, Vimeo, LinkedIn
 - Quy trình 4 bước: 01 Brief & Treatment (24h) -> 02 Tiền kỳ & Ekip -> 03 Ghi hình Phim trường -> 04 Hậu kỳ & Bàn giao đa tỉ lệ.

@@ -1,5 +1,5 @@
-import React from 'react'
-import { motion } from 'framer-motion'
+import React, { useEffect, useRef, useState } from 'react'
+import { motion, useInView } from 'framer-motion'
 import { ArrowUpRight } from 'lucide-react'
 import { usePreferences } from '../context/PreferencesContext'
 import { BRAND_LOGOS } from '../data/site'
@@ -155,6 +155,79 @@ const PROCESS_STEPS = [
   },
 ]
 
+interface AnimatedProofMetricProps {
+  target: number
+  suffix?: string
+  padZero?: boolean
+  duration?: number
+  delayMs?: number
+}
+
+const AnimatedProofMetric: React.FC<AnimatedProofMetricProps> = ({
+  target,
+  suffix = '',
+  padZero = false,
+  duration = 1450,
+  delayMs = 0,
+}) => {
+  const ref = useRef<HTMLSpanElement | null>(null)
+  const inView = useInView(ref, { once: true, amount: 0.25 })
+  const [displayVal, setDisplayVal] = useState(0)
+  const [settled, setSettled] = useState(false)
+
+  useEffect(() => {
+    if (!inView) return
+    let rafId = 0
+    let timeoutId = 0
+
+    const run = () => {
+      let startTime: number | null = null
+      const tick = (now: number) => {
+        if (startTime === null) startTime = now
+        const progress = Math.max(0, Math.min((now - startTime) / duration, 1))
+        const eased = 1 - Math.pow(1 - progress, 4)
+        const next = Math.max(0, Math.min(target, Math.round(eased * target)))
+        setDisplayVal(next)
+        if (progress < 1) {
+          rafId = requestAnimationFrame(tick)
+        } else {
+          setDisplayVal(target)
+          setSettled(true)
+        }
+      }
+      rafId = requestAnimationFrame(tick)
+    }
+
+    if (delayMs > 0) {
+      timeoutId = window.setTimeout(run, delayMs)
+    } else {
+      run()
+    }
+
+    return () => {
+      if (timeoutId) window.clearTimeout(timeoutId)
+      if (rafId) cancelAnimationFrame(rafId)
+    }
+  }, [inView, target, duration, delayMs])
+
+  const formatted = padZero ? String(displayVal).padStart(2, '0') : String(displayVal)
+
+  return (
+    <span
+      ref={ref}
+      data-settled={settled ? 'true' : 'false'}
+      className={`text-[26px] sm:text-[42px] md:text-[48px] font-bold tracking-[-0.03em] leading-none tabular-nums transition-colors duration-300 ${
+        settled ? 'text-[#F3F4F6]' : 'text-[#E34510]'
+      }`}
+    >
+      {formatted}
+      {suffix && (
+        <span className={settled ? 'text-[#E34510]' : 'text-[#E34510]/80'}>{suffix}</span>
+      )}
+    </span>
+  )
+}
+
 /**
  * 1820 Productions-inspired Agency Proof, Production Workflow & Scope Selector
  * Bridges brand credibility directly into a pre-filled Project Brief.
@@ -167,19 +240,35 @@ export const ProductionProcessSection: React.FC<ProductionProcessSectionProps> =
 
   const proofMetrics = [
     {
-      value: `${SELECTED_WORKS.length}+`,
+      target: SELECTED_WORKS.length,
+      suffix: '+',
+      padZero: false,
+      duration: 1500,
+      delayMs: 0,
       label: lang === 'vi' ? 'Dự án Video phát hành' : 'Published Video Works',
     },
     {
-      value: `${BRAND_LOGOS.length}+`,
+      target: BRAND_LOGOS.length,
+      suffix: '+',
+      padZero: false,
+      duration: 1350,
+      delayMs: 90,
       label: lang === 'vi' ? 'Thương hiệu & Agency hợp tác' : 'Brands & Agencies Served',
     },
     {
-      value: String(TEAM_MEMBERS.length).padStart(2, '0'),
+      target: TEAM_MEMBERS.length,
+      suffix: '',
+      padZero: true,
+      duration: 1200,
+      delayMs: 180,
       label: lang === 'vi' ? 'Nhân sự ekip anhemShoot' : 'In-House Saigon Crew',
     },
     {
-      value: '24H',
+      target: 24,
+      suffix: 'H',
+      padZero: false,
+      duration: 1400,
+      delayMs: 260,
       label: lang === 'vi' ? 'Phản hồi Brief & Báo giá' : 'Brief & Estimate SLA',
     },
   ]
@@ -191,7 +280,10 @@ export const ProductionProcessSection: React.FC<ProductionProcessSectionProps> =
       className="scroll-mt-[96px] md:scroll-mt-[84px] px-3.5 sm:px-4 md:px-10 py-10 md:py-28 max-w-[1440px] mx-auto"
     >
       {/* Quantitative Proof Bar (Adjacent to Brand Marquee) */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 border-t border-b border-[#313131] mb-10 md:mb-24">
+      <div
+        data-testid="brand-proof-counters"
+        className="grid grid-cols-2 lg:grid-cols-4 border-t border-b border-[#313131] mb-10 md:mb-24"
+      >
         {proofMetrics.map((metric, idx) => (
           <div
             key={metric.label}
@@ -201,9 +293,13 @@ export const ProductionProcessSection: React.FC<ProductionProcessSectionProps> =
               idx < 3 ? 'lg:border-r' : 'lg:border-r-0'
             }`}
           >
-            <span className="text-[26px] sm:text-[42px] md:text-[48px] font-bold tracking-[-0.03em] leading-none text-[#F3F4F6] tabular-nums">
-              {metric.value}
-            </span>
+            <AnimatedProofMetric
+              target={metric.target}
+              suffix={metric.suffix}
+              padZero={metric.padZero}
+              duration={metric.duration}
+              delayMs={metric.delayMs}
+            />
             <span className="font-mono-label text-[9px] sm:text-[10px] tracking-[0.12em] sm:tracking-[0.14em] text-[#BDBDBD]">
               {metric.label}
             </span>

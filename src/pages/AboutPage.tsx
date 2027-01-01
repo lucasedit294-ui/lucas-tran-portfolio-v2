@@ -177,30 +177,68 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onGoContact, onGoWorks }) 
             </h2>
           </div>
 
-          <blockquote className="relative border-l-2 border-[#E34510] pl-4 sm:pl-6 py-1">
-            <p className="text-[18px] sm:text-[20px] md:text-[22px] font-medium italic leading-[1.55] text-[#F3F4F6]">
-              <span className="text-[#E34510] font-bold not-italic mr-1 text-[1.15em] leading-none">“</span>
-              {lang === 'vi'
-                ? SITE_INFO.introQuoteVi
-                : 'I have always been drawn to the idea of layered realities. Audiences can instantly tell when footage carries real human breath versus a lifeless stack of pixels.'}
-              <span className="text-[#E34510] font-bold not-italic ml-1 text-[1.15em] leading-none">”</span>
+          <div className="border-t border-b border-[#313131] py-4 sm:py-5">
+            <p className="font-mono-label text-[9.5px] sm:text-[10px] uppercase tracking-[0.2em] text-[#E34510] mb-1.5">
+              {lang === 'vi' ? 'NỀN TẢNG HỌC VẤN' : 'ACADEMIC FOUNDATION'}
             </p>
-            <footer className="mt-2.5 font-mono-label text-[10px] uppercase tracking-[0.2em] text-[#666666]">
-              — LUCAS TRAN
-            </footer>
-          </blockquote>
+            <p className="text-[16px] sm:text-[19px] font-bold leading-snug text-[#F3F4F6]">
+              {lang === 'vi' ? SITE_INFO.educationVi : SITE_INFO.educationEn}
+            </p>
+          </div>
 
-          <p className="text-[15px] md:text-[17px] leading-[1.7] text-[#BDBDBD]">
-            {lang === 'vi'
-              ? SITE_INFO.introBioVi
-              : 'Over 4 years hands-on in Saigon producing TVCs, Viral Videos, Short-form Content, Live Performances and Commercial Photography — partnering with brands and creative teams from concept to final frame.'}
+          <p className="text-[15px] md:text-[17px] leading-[1.72] text-[#BDBDBD]">
+            {lang === 'vi' ? SITE_INFO.introBioVi : SITE_INFO.introBioEn}
           </p>
 
-          <blockquote className="border-l-2 border-[#E34510] pl-5 py-1 text-[15px] italic text-[#BDBDBD]">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 pt-1">
+            {[
+              {
+                num: '01',
+                title: lang === 'vi' ? 'Tay nghề thực chiến' : 'Hands-on Craft',
+                body:
+                  lang === 'vi'
+                    ? 'Làm chủ toàn trình từ tư duy đạo diễn hình ảnh, cầm máy Sony Cinema FX3, xử lý ánh sáng phim trường đến dựng phim (Offline/Online), Motion Graphics và Color Grading chuẩn thương mại.'
+                    : 'End-to-end command from visual direction, Sony Cinema FX3 camera work, and set lighting to Offline/Online editing, motion graphics, and commercial color grading.',
+              },
+              {
+                num: '02',
+                title: lang === 'vi' ? 'Kinh nghiệm đa dạng' : 'Field Experience',
+                body:
+                  lang === 'vi'
+                    ? 'Hơn 4 năm đồng hành cùng 18+ thương hiệu và agency lớn tại TP.HCM qua hơn 42 dự án TVC, Brand Film, Live Performance, Event Recap & Short-form Video; dẫn dắt ekip sản xuất anhemShoot / LUCASTEAM.'
+                    : 'Over 4 years serving 18+ brands and agencies across 42+ TVCs, Brand Films, Live Performances, Event Recaps, and social reels while leading the anhemShoot / LUCASTEAM crew.',
+              },
+              {
+                num: '03',
+                title: lang === 'vi' ? 'Đam mê & Kỷ luật' : 'Passion & Discipline',
+                body:
+                  lang === 'vi'
+                    ? 'Đam mê kể chuyện bằng hình ảnh giàu nhịp điệu và cảm xúc chân thực — luôn giữ sự kỹ lưỡng trên từng khung hình, tôn trọng deadline và truyền năng lượng tích cực cho đồng đội trên set.'
+                    : 'Driven by rhythmic, human visual storytelling — obsessive about frame-level craft, disciplined on turnaround deadlines, and energized by collaborative on-set teamwork.',
+              },
+            ].map((pillar) => (
+              <div
+                key={pillar.num}
+                className="border border-[#313131] bg-[#050505]/80 p-4 sm:p-5 flex flex-col gap-2"
+              >
+                <span className="font-mono-label text-[10px] font-bold text-[#E34510] tabular-nums">
+                  {pillar.num}.
+                </span>
+                <h3 className="text-[14px] sm:text-[15px] font-bold uppercase tracking-[0.02em] text-[#F3F4F6]">
+                  {pillar.title}
+                </h3>
+                <p className="text-[12.5px] sm:text-[13px] leading-[1.6] text-[#BDBDBD]">
+                  {pillar.body}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <p className="text-[14px] sm:text-[15px] italic text-[#999999] border-t border-[#313131]/70 pt-4">
             “Now you&apos;re looking for the secret. But you won&apos;t find it because of course,
             you&apos;re not really looking. Good product feels effortless. That effortlessness is
             engineered.”
-          </blockquote>
+          </p>
 
           {/* Rolling Animated Stats */}
           <div className="grid grid-cols-3 gap-4 border-t border-b border-[#313131] py-6 mt-2">

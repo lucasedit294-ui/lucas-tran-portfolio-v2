@@ -1347,20 +1347,14 @@ export function App() {
                     transition={{ duration: 0.65, ease: EASE_CINEMA }}
                     className="col-span-7 md:col-span-7 max-w-[640px] self-center"
                   >
-                    <blockquote className="relative border-l-2 border-[#E34510] pl-3 sm:pl-6 py-0.5 sm:py-1">
-                      <p className="text-[13.5px] sm:text-[20px] md:text-[23px] font-medium italic leading-[1.45] sm:leading-[1.52] text-[#F3F4F6]">
-                        <span className="text-[#E34510] font-bold not-italic mr-1 text-[1.15em] leading-none">“</span>
-                        {lang === 'vi'
-                          ? SITE_INFO.introQuoteVi
-                          : 'I have always been drawn to the idea of layered realities. Audiences can instantly tell when footage carries real human breath versus a lifeless stack of pixels.'}
-                        <span className="text-[#E34510] font-bold not-italic ml-1 text-[1.15em] leading-none">”</span>
+                    <div className="space-y-2 sm:space-y-3">
+                      <p className="font-mono-label text-[8.5px] sm:text-[10.5px] uppercase tracking-[0.16em] sm:tracking-[0.2em] text-[#E34510]">
+                        {lang === 'vi' ? SITE_INFO.educationVi : SITE_INFO.educationEn}
                       </p>
-                      <footer className="mt-2 sm:mt-2.5 font-mono-label text-[8.5px] sm:text-[10px] uppercase tracking-[0.16em] sm:tracking-[0.2em] text-[#666666]">
-                        {lang === 'vi'
-                          ? '— LUCAS TRAN · GHI CHÚ ĐẠO DIỄN'
-                          : "— LUCAS TRAN · DIRECTOR'S NOTE"}
-                      </footer>
-                    </blockquote>
+                      <h2 className="text-[15px] sm:text-[23px] md:text-[28px] font-bold leading-[1.28] sm:leading-[1.22] tracking-[-0.02em] text-[#F3F4F6] text-balance">
+                        {lang === 'vi' ? SITE_INFO.introHeadlineVi : SITE_INFO.introHeadlineEn}
+                      </h2>
+                    </div>
                   </motion.div>
 
                   <motion.div
@@ -1370,10 +1364,8 @@ export function App() {
                     transition={{ duration: 0.65, ease: EASE_CINEMA }}
                     className="col-span-12 md:col-span-7 max-w-[640px]"
                   >
-                    <p className="text-[13.5px] sm:text-[15px] md:text-[16px] leading-[1.6] sm:leading-[1.65] text-[#BDBDBD]">
-                      {lang === 'vi'
-                        ? SITE_INFO.introBioVi
-                        : 'Over 4 years hands-on in Saigon producing TVCs, Viral Videos, Short-form Content, Live Performances and Photography — guiding brands from concept to final frame.'}
+                    <p className="text-[13.5px] sm:text-[15px] md:text-[16px] leading-[1.65] sm:leading-[1.7] text-[#BDBDBD]">
+                      {lang === 'vi' ? SITE_INFO.introBioVi : SITE_INFO.introBioEn}
                     </p>
 
                     {/* Studio-grade Discipline Selector Cards */}
@@ -1522,25 +1514,20 @@ export function App() {
 
               {/* Marquee */}
               <div className="border-t border-b border-[#313131] py-4 overflow-hidden select-none">
-                <div className="marquee-track font-bold uppercase text-[22px] md:text-[32px] tracking-[0.04em] text-[#F3F4F6]/85">
+                <div
+                  data-testid="bottom-word-marquee"
+                  className="marquee-track font-bold uppercase text-[22px] md:text-[32px] tracking-[0.04em] text-[#F3F4F6]/85"
+                >
                   {Array.from({ length: 2 }).map((_, loopIdx) => (
                     <div key={loopIdx} className="flex items-center shrink-0">
-                      {(lang === 'vi'
-                        ? [
-                            'Ý TƯỞNG.',
-                            'GHI HÌNH.',
-                            'DỰNG PHIM.',
-                            'CHỈNH MÀU.',
-                            'BÀN GIAO.',
-                            'TRUYỀN CẢM HỨNG.',
-                          ]
-                        : ['VISUALIZE.', 'RECORD.', 'EDIT.', 'GRADE.', 'DELIVER.', 'INSPIRE.']
-                      ).map((word) => (
-                        <span key={`${loopIdx}-${word}`} className="inline-flex items-center">
-                          <span className="px-6 md:px-10">{word}</span>
-                          <span className="text-[#E34510]">✳</span>
-                        </span>
-                      ))}
+                      {['VISUALIZE.', 'RECORD.', 'EDIT.', 'GRADE.', 'DELIVER.', 'INSPIRE.'].map(
+                        (word) => (
+                          <span key={`${loopIdx}-${word}`} className="inline-flex items-center">
+                            <span className="px-6 md:px-10">{word}</span>
+                            <span className="text-[#E34510]">✳</span>
+                          </span>
+                        )
+                      )}
                     </div>
                   ))}
                 </div>

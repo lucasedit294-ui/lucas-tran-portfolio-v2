@@ -507,14 +507,20 @@ html[data-theme='light'] [data-testid='lucas-mini-bubble'] .lucas-mini-bubble-ta
     scroll-behavior: auto;
   }
   .brand-marquee-left {
-    animation-duration: 90s;
+    animation: marqueeScroll 42s linear infinite;
   }
   .brand-marquee-right {
-    animation-duration: 96s;
+    animation: marqueeScrollReverse 46s linear infinite;
   }
-  .marquee-track,
-  .bts-marquee-left,
-  .bts-marquee-right,
+  .bts-marquee-left {
+    animation: marqueeScroll 76s linear infinite;
+  }
+  .bts-marquee-right {
+    animation: marqueeScrollReverse 82s linear infinite;
+  }
+  .marquee-track {
+    animation: marqueeScroll 44s linear infinite;
+  }
   .camcorder-glitch-left,
   .camcorder-glitch-right,
   .lucas-mascot-bob,
